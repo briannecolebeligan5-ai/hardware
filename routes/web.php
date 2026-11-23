@@ -12,7 +12,11 @@ use Inertia\Inertia;
 
 Route::get('/', [StoreController::class, 'index'])->name('home');
 
+<<<<<<< HEAD
 Route::middleware('auth')->group(function () {
+=======
+Route::middleware(['auth', 'verified'])->group(function () {
+>>>>>>> 2f69df1bd05cb22bbc35f51210491c91039f0121
     Route::get('dashboard', function (Request $request) {
         if ($request->user()?->is_admin) {
             return to_route('admin.dashboard');
@@ -40,4 +44,7 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin'])->group(fun
 });
 
 require __DIR__.'/settings.php';
+<<<<<<< HEAD
 
+=======
+>>>>>>> 2f69df1bd05cb22bbc35f51210491c91039f0121

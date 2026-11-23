@@ -1,6 +1,9 @@
 <?php
 
+<<<<<<< HEAD
 use App\Models\User;
+=======
+>>>>>>> 2f69df1bd05cb22bbc35f51210491c91039f0121
 use Laravel\Fortify\Features;
 
 beforeEach(function () {
@@ -21,8 +24,12 @@ test('new users can register', function () {
         'password_confirmation' => 'password',
     ]);
 
+<<<<<<< HEAD
     $user = User::query()->where('email', 'test@example.com')->firstOrFail();
 
     $this->assertAuthenticatedAs($user);
+=======
+    $this->assertAuthenticated();
+>>>>>>> 2f69df1bd05cb22bbc35f51210491c91039f0121
     $response->assertRedirect(route('dashboard', absolute: false));
 });

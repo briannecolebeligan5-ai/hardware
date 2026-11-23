@@ -167,7 +167,10 @@ const activeCategory = ref('All');
 const search = ref('');
 const searchInput = ref('');
 const cart = ref<Record<number, number>>(restoreCart());
+<<<<<<< HEAD
 const selectedQuantities = ref<Record<number, number>>({});
+=======
+>>>>>>> 2f69df1bd05cb22bbc35f51210491c91039f0121
 const form = useForm({
     items: [] as { product_id: number; quantity: number }[],
     address_id: null as number | null,
@@ -270,6 +273,7 @@ watch(
         } catch (error) {
             console.error('Unable to save the current cart.', error);
         }
+<<<<<<< HEAD
 
         for (const product of props.products) {
             const selectedQuantity = selectedQuantities.value[product.id] ?? 0;
@@ -285,6 +289,8 @@ watch(
                 };
             }
         }
+=======
+>>>>>>> 2f69df1bd05cb22bbc35f51210491c91039f0121
     },
     { deep: true },
 );
@@ -315,6 +321,7 @@ function changeQuantity(product: Product, amount: number) {
     cart.value = { ...cart.value, [product.id]: nextQuantity };
 }
 
+<<<<<<< HEAD
 function selectedQuantity(product: Product): number {
     return selectedQuantities.value[product.id] ?? 0;
 }
@@ -353,6 +360,8 @@ function addSelectedQuantityToCart(product: Product) {
     };
 }
 
+=======
+>>>>>>> 2f69df1bd05cb22bbc35f51210491c91039f0121
 function placeOrder() {
     if (selectedAddressId.value === null) {
         form.setError('address_id', 'Select a delivery address to continue.');
@@ -700,6 +709,7 @@ function setDefaultAddress(address: CustomerAddress) {
                                         <strong class="mobile-price">{{
                                             mobilePeso(product.price)
                                         }}</strong>
+<<<<<<< HEAD
                                         <small class="stock-count"
                                             >{{ product.stock }} in stock</small
                                         >
@@ -765,6 +775,44 @@ function setDefaultAddress(address: CustomerAddress) {
                                             <ShoppingCart :size="16" />
                                         </button>
                                     </div>
+=======
+                                        <small
+                                            >{{ product.stock }} in stock</small
+                                        >
+                                    </div>
+                                    <div
+                                        v-if="cart[product.id]"
+                                        class="quantity-stepper"
+                                        :aria-label="`${cart[product.id]} in cart`"
+                                    >
+                                        <button
+                                            :aria-label="`Remove one ${product.name}`"
+                                            @click="changeQuantity(product, -1)"
+                                        >
+                                            <Minus :size="15" />
+                                        </button>
+                                        <span>{{ cart[product.id] }}</span>
+                                        <button
+                                            :aria-label="`Add one ${product.name}`"
+                                            :disabled="
+                                                cart[product.id] >=
+                                                product.stock
+                                            "
+                                            @click="changeQuantity(product, 1)"
+                                        >
+                                            <Plus :size="15" />
+                                        </button>
+                                    </div>
+                                    <button
+                                        v-else
+                                        class="add-button"
+                                        :disabled="product.stock < 1"
+                                        :aria-label="`Add ${product.name} to cart`"
+                                        @click="changeQuantity(product, 1)"
+                                    >
+                                        <Plus :size="20" />
+                                    </button>
+>>>>>>> 2f69df1bd05cb22bbc35f51210491c91039f0121
                                 </div>
                             </div>
                         </article>
@@ -2059,6 +2107,7 @@ function setDefaultAddress(address: CustomerAddress) {
     font-size: 9px;
 }
 
+<<<<<<< HEAD
 .product-cart-count {
     color: #d67510 !important;
     font-weight: 700;
@@ -2070,6 +2119,8 @@ function setDefaultAddress(address: CustomerAddress) {
     gap: 6px;
 }
 
+=======
+>>>>>>> 2f69df1bd05cb22bbc35f51210491c91039f0121
 .add-button {
     display: grid;
     width: 34px;
@@ -3277,7 +3328,11 @@ function setDefaultAddress(address: CustomerAddress) {
     .sku-label,
     .product-category,
     .product-details > p,
+<<<<<<< HEAD
     .product-footer .stock-count {
+=======
+    .product-footer small {
+>>>>>>> 2f69df1bd05cb22bbc35f51210491c91039f0121
         display: none;
     }
 
@@ -3303,6 +3358,7 @@ function setDefaultAddress(address: CustomerAddress) {
 
     .product-footer {
         min-height: 32px;
+<<<<<<< HEAD
         align-items: stretch;
         flex-direction: column;
         gap: 8px;
@@ -3316,6 +3372,12 @@ function setDefaultAddress(address: CustomerAddress) {
         gap: 4px;
     }
 
+=======
+        align-items: center;
+        margin-top: 0;
+    }
+
+>>>>>>> 2f69df1bd05cb22bbc35f51210491c91039f0121
     .product-footer strong {
         color: #283034;
         font-size: 12px;
@@ -3347,10 +3409,13 @@ function setDefaultAddress(address: CustomerAddress) {
         padding: 0 3px;
     }
 
+<<<<<<< HEAD
     .shop-order-controls {
         justify-content: space-between;
     }
 
+=======
+>>>>>>> 2f69df1bd05cb22bbc35f51210491c91039f0121
     .empty-state {
         order: 3;
         min-height: 180px;

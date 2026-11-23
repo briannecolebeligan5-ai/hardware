@@ -22,6 +22,7 @@ test('users can authenticate using the login screen', function () {
     $response->assertRedirect(route('dashboard', absolute: false));
 });
 
+<<<<<<< HEAD
 test('users can authenticate without verifying their email address', function () {
     $user = User::factory()->unverified()->create();
 
@@ -34,6 +35,8 @@ test('users can authenticate without verifying their email address', function ()
     $response->assertRedirect(route('dashboard', absolute: false));
 });
 
+=======
+>>>>>>> 2f69df1bd05cb22bbc35f51210491c91039f0121
 test('users with two factor enabled are redirected to two factor challenge', function () {
     $this->skipUnlessFortifyHas(Features::twoFactorAuthentication());
 

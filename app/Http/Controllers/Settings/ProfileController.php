@@ -5,6 +5,10 @@ namespace App\Http\Controllers\Settings;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Settings\ProfileDeleteRequest;
 use App\Http\Requests\Settings\ProfileUpdateRequest;
+<<<<<<< HEAD
+=======
+use Illuminate\Contracts\Auth\MustVerifyEmail;
+>>>>>>> 2f69df1bd05cb22bbc35f51210491c91039f0121
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -19,6 +23,10 @@ class ProfileController extends Controller
     public function edit(Request $request): Response
     {
         return Inertia::render('settings/Profile', [
+<<<<<<< HEAD
+=======
+            'mustVerifyEmail' => $request->user() instanceof MustVerifyEmail,
+>>>>>>> 2f69df1bd05cb22bbc35f51210491c91039f0121
             'status' => $request->session()->get('status'),
         ]);
     }
@@ -30,6 +38,13 @@ class ProfileController extends Controller
     {
         $request->user()->fill($request->validated());
 
+<<<<<<< HEAD
+=======
+        if ($request->user()->isDirty('email')) {
+            $request->user()->email_verified_at = null;
+        }
+
+>>>>>>> 2f69df1bd05cb22bbc35f51210491c91039f0121
         $request->user()->save();
 
         Inertia::flash('toast', ['type' => 'success', 'message' => __('Profile updated.')]);
