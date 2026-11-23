@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 320" role="img" aria-labelledby="title">
+  <title id="title">Claw hammer illustration</title>
+  <defs>
+    <linearGradient id="bg" x2="1" y2="1"><stop stop-color="#f8e9c5"/><stop offset="1" stop-color="#edc879"/></linearGradient>
+    <linearGradient id="steel" x2="0" y2="1"><stop stop-color="#65727b"/><stop offset="1" stop-color="#303a42"/></linearGradient>
+    <linearGradient id="wood" x2="1"><stop stop-color="#a95b2a"/><stop offset=".5" stop-color="#e4a44f"/><stop offset="1" stop-color="#a95b2a"/></linearGradient>
+  </defs>
+  <rect width="512" height="320" rx="24" fill="url(#bg)"/>
+  <circle cx="414" cy="73" r="44" fill="#fff" opacity=".24"/>
+  <ellipse cx="267" cy="270" rx="122" ry="15" fill="#76542f" opacity=".17"/>
+  <path d="M259 110h37l-9 135q-2 17-20 17t-18-18z" fill="url(#wood)" stroke="#87451f" stroke-width="5"/>
+  <path d="M158 80h131l35 25-35 22h-53l-22-15-23 15h-45l21-24z" fill="url(#steel)" stroke="#29343c" stroke-width="7" stroke-linejoin="round"/>
+  <path d="M173 84h77v13h-77z" fill="#aebbc1" opacity=".72"/>
+</svg>

@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 320" role="img" aria-labelledby="title">
+  <title id="title">Adjustable wrench illustration</title>
+  <defs>
+    <linearGradient id="bg" x2="1" y2="1"><stop stop-color="#f5e8cf"/><stop offset="1" stop-color="#e3c991"/></linearGradient>
+    <linearGradient id="steel" x2="1"><stop stop-color="#57656c"/><stop offset=".45" stop-color="#c0c9ca"/><stop offset="1" stop-color="#66747a"/></linearGradient>
+  </defs>
+  <rect width="512" height="320" rx="24" fill="url(#bg)"/>
+  <circle cx="414" cy="73" r="44" fill="#fff" opacity=".3"/>
+  <ellipse cx="256" cy="259" rx="138" ry="16" fill="#655943" opacity=".16"/>
+  <path d="M155 86q48-34 90 2l-37 30 27 29 38-35q33 42 1 87l-89 84q-19 18-38 0l-10-10q-18-19 1-38l83-86q-17-13-34-4l-31 31q-33-45-1-90z" fill="url(#steel)" stroke="#4a575d" stroke-width="7" stroke-linejoin="round"/>
+  <path d="m167 234 38 38" stroke="#e0e5e3" stroke-width="7" opacity=".65"/>
+  <path d="m170 228 32 32" stroke="#535f64" stroke-width="4" opacity=".6"/>
+</svg>

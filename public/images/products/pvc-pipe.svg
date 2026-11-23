@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 320" role="img" aria-labelledby="title">
+  <title id="title">PVC plumbing pipe illustration</title>
+  <defs>
+    <linearGradient id="bg" x2="1" y2="1"><stop stop-color="#d9efec"/><stop offset="1" stop-color="#a7d6cf"/></linearGradient>
+    <linearGradient id="pipe" x2="0" y2="1"><stop stop-color="#fff"/><stop offset=".5" stop-color="#e7edeb"/><stop offset="1" stop-color="#bcc8c5"/></linearGradient>
+  </defs>
+  <rect width="512" height="320" rx="24" fill="url(#bg)"/>
+  <circle cx="414" cy="73" r="44" fill="#fff" opacity=".34"/>
+  <ellipse cx="268" cy="267" rx="137" ry="15" fill="#3c7169" opacity=".16"/>
+  <path d="M160 100v89q0 52 52 52h113" fill="none" stroke="#a9b5b2" stroke-width="61" stroke-linecap="round"/>
+  <path d="M153 95v93q0 52 54 52h119" fill="none" stroke="url(#pipe)" stroke-width="48" stroke-linecap="round"/>
+  <path d="M128 95h51m-50 18h48M300 214v51m18-51v49" stroke="#8a9996" stroke-width="7" opacity=".72"/>
+  <path d="M155 115v63q0 51 51 51h102" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" opacity=".85"/>
+</svg>

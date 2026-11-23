@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 320" role="img" aria-labelledby="title">
+  <title id="title">Cordless drill illustration</title>
+  <defs>
+    <linearGradient id="bg" x2="1" y2="1"><stop stop-color="#d9eef0"/><stop offset="1" stop-color="#9fc9cf"/></linearGradient>
+    <linearGradient id="body" x2="0" y2="1"><stop stop-color="#ffc84d"/><stop offset="1" stop-color="#e99719"/></linearGradient>
+  </defs>
+  <rect width="512" height="320" rx="24" fill="url(#bg)"/>
+  <circle cx="414" cy="73" r="44" fill="#fff" opacity=".3"/>
+  <ellipse cx="265" cy="268" rx="132" ry="15" fill="#315d63" opacity=".17"/>
+  <path d="M164 113q0-24 25-24h151q21 0 21 21v40h-55l-16 31h-43l-18-31h-65z" fill="url(#body)" stroke="#9b6411" stroke-width="7" stroke-linejoin="round"/>
+  <path d="M237 171h68l-18 65q-4 14-18 14h-29q-15 0-19-15l-9-33z" fill="#35444b" stroke="#27343a" stroke-width="7" stroke-linejoin="round"/>
+  <path d="M213 236h89v22h-89z" rx="6" fill="#243139"/>
+  <path d="M361 112h48v46h-48z" fill="#4d5960" stroke="#303b42" stroke-width="7"/>
+  <path d="M409 124h55v22h-55z" fill="#aab5b9" stroke="#59656a" stroke-width="5"/>
+  <path d="M186 114h14v35h-14z" fill="#ffdf81"/>
+</svg>
