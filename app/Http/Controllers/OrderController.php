@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Product;
 use App\Models\User;
+use App\Support\AuditLogger;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -12,33 +13,55 @@ use Illuminate\Validation\ValidationException;
 
 class OrderController extends Controller
 {
+    public function __construct(private readonly AuditLogger $auditLogger) {}
+
     public function store(Request $request): RedirectResponse
     {
         $validated = $request->validate([
             'items' => ['required', 'array', 'min:1'],
             'items.*.product_id' => ['required', 'integer', 'distinct', 'exists:products,id'],
             'items.*.quantity' => ['required', 'integer', 'min:1', 'max:999'],
-            'address_id' => ['required', 'integer'],
+            'fulfillment_method' => ['required', 'in:pickup,delivery'],
+            'address_id' => ['nullable', 'required_if:fulfillment_method,delivery', 'integer'],
+            'pickup_phone' => ['nullable', 'required_if:fulfillment_method,pickup', 'string', 'max:40'],
         ]);
 
         /**
          * @var array{
          *     items: array<array-key, array{product_id: int|string, quantity: int|string}>,
-         *     address_id: int|string
+         *     fulfillment_method: 'pickup'|'delivery',
+         *     address_id?: int|string|null,
+         *     pickup_phone?: string|null
          * } $validated
          */
         $user = $request->user();
         abort_unless($user instanceof User, 401);
 
         DB::transaction(function () use ($validated, $user): void {
-            $address = $user->addresses()
-                ->lockForUpdate()
-                ->find($validated['address_id']);
+            $address = $validated['fulfillment_method'] === 'delivery'
+                ? $user->addresses()
+                    ->lockForUpdate()
+                    ->find($validated['address_id'] ?? null)
+                : null;
 
-            if ($address === null) {
-                throw ValidationException::withMessages([
-                    'address_id' => 'Please select one of your saved delivery addresses.',
-                ]);
+            if ($validated['fulfillment_method'] === 'delivery') {
+                if ($address === null) {
+                    throw ValidationException::withMessages([
+                        'address_id' => 'Please select one of your saved delivery addresses.',
+                    ]);
+                }
+
+                $shippingAddress = $address->formattedAddress();
+                $phone = $address->phone;
+            } else {
+                $shippingAddress = 'Store pickup';
+                $phone = $validated['pickup_phone'] ?? null;
+
+                if (! is_string($phone)) {
+                    throw ValidationException::withMessages([
+                        'pickup_phone' => 'A contact phone number is required for store pickup.',
+                    ]);
+                }
             }
 
             $requestedItems = collect($validated['items'])->keyBy('product_id');
@@ -59,9 +82,10 @@ class OrderController extends Controller
             $order = $user->orders()->create([
                 'order_number' => 'ELI-'.now()->format('ymd').'-'.Str::upper(Str::random(5)),
                 'status' => 'pending',
+                'fulfillment_method' => $validated['fulfillment_method'],
                 'total' => 0,
-                'shipping_address' => $address->formattedAddress(),
-                'phone' => $address->phone,
+                'shipping_address' => $shippingAddress,
+                'phone' => $phone,
             ]);
 
             $totalInCents = 0;
@@ -86,6 +110,7 @@ class OrderController extends Controller
                 $order->items()->create([
                     'product_id' => $product->id,
                     'product_name' => $product->name,
+                    'product_category' => $product->category,
                     'unit_price' => number_format($unitPriceInCents / 100, 2, '.', ''),
                     'quantity' => $quantity,
                     'line_total' => number_format($lineTotalInCents / 100, 2, '.', ''),
@@ -94,6 +119,11 @@ class OrderController extends Controller
 
             $order->update([
                 'total' => number_format($totalInCents / 100, 2, '.', ''),
+            ]);
+
+            $this->auditLogger->record($user, 'order.placed', $order, [
+                'item_count' => $order->items()->count(),
+                'fulfillment_method' => $order->fulfillment_method,
             ]);
         });
 

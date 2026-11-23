@@ -1,8 +1,17 @@
 <script setup lang="ts">
-import { Head, Link, Form } from '@inertiajs/vue3';
-import { ClipboardList, MapPin, Package, Phone, UserRound } from '@lucide/vue';
+import { ref } from 'vue';
+import { Head, Link, Form, router } from '@inertiajs/vue3';
+import {
+    ClipboardList,
+    MapPin,
+    Package,
+    Phone,
+    Search,
+    UserRound,
+} from '@lucide/vue';
 import AdminLayout from '@/layouts/AdminLayout.vue';
 import { update as updateOrder } from '@/actions/App/Http/Controllers/Admin/OrderController';
+import { index as ordersIndex } from '@/routes/admin/orders';
 import { index as productsIndex } from '@/routes/admin/products';
 
 defineOptions({ layout: AdminLayout });
@@ -16,6 +25,7 @@ type Order = {
     shipping_address: string;
     date: string;
     status: string;
+    fulfillment_method: 'pickup' | 'delivery';
     total: number;
     items: { product_name: string; quantity: number; unit_price: number }[];
 };
@@ -28,7 +38,29 @@ type OrdersPage = {
     total: number;
 };
 
-defineProps<{ orders: OrdersPage }>();
+const props = defineProps<{
+    orders: OrdersPage;
+    filters: { search: string; status: string };
+}>();
+
+const search = ref(props.filters.search);
+const status = ref(props.filters.status);
+const statuses = [
+    'pending',
+    'confirmed',
+    'processing',
+    'shipped',
+    'completed',
+    'cancelled',
+];
+
+function filterOrders() {
+    router.get(
+        ordersIndex().url,
+        { search: search.value, status: status.value },
+        { preserveState: true, preserveScroll: true, replace: true },
+    );
+}
 
 const transitionOptions: Record<string, string[]> = {
     pending: ['confirmed', 'cancelled'],
@@ -76,6 +108,34 @@ function peso(amount: number): string {
             >
         </div>
 
+        <form class="order-filter-bar" @submit.prevent="filterOrders">
+            <label class="order-search">
+                <Search :size="16" />
+                <input
+                    v-model="search"
+                    type="search"
+                    aria-label="Search orders"
+                    placeholder="Search order number or customer"
+                />
+            </label>
+            <label class="order-status-filter">
+                <span>Status</span>
+                <select v-model="status" aria-label="Filter by status">
+                    <option value="">All orders</option>
+                    <option
+                        v-for="value in statuses"
+                        :key="value"
+                        :value="value"
+                    >
+                        {{ value === 'confirmed' ? 'Approved' : value }}
+                    </option>
+                </select>
+            </label>
+            <button class="admin-button admin-button-primary" type="submit">
+                Apply filters
+            </button>
+        </form>
+
         <div v-if="orders.data.length" class="admin-orders-list">
             <article
                 v-for="order in orders.data"
@@ -86,6 +146,19 @@ function peso(amount: number): string {
                     <div class="admin-order-number">
                         <strong>{{ order.order_number }}</strong>
                         <span>Placed {{ order.date }}</span>
+                        <span class="order-fulfillment-label">
+                            {{
+                                order.fulfillment_method === 'pickup'
+                                    ? 'Pick up'
+                                    : 'Delivery'
+                            }}
+                        </span>
+                        <span
+                            v-if="order.status === 'pending'"
+                            class="admin-order-review"
+                        >
+                            Needs review
+                        </span>
                     </div>
                     <div class="admin-order-customer">
                         <span class="admin-order-avatar"
@@ -109,7 +182,7 @@ function peso(amount: number): string {
                 </div>
 
                 <details class="order-details">
-                    <summary>Order details and delivery</summary>
+                    <summary>Order details and fulfillment</summary>
                     <div class="order-details-content">
                         <div class="order-detail-group">
                             <strong>Items</strong>
@@ -124,9 +197,19 @@ function peso(amount: number): string {
                             </span>
                         </div>
                         <div class="order-detail-group">
+                            <strong><MapPin :size="14" /> Fulfillment</strong>
+                            <span>
+                                {{
+                                    order.fulfillment_method === 'pickup'
+                                        ? 'Store pickup'
+                                        : 'Delivery'
+                                }}
+                            </span>
                             <strong
-                                ><MapPin :size="14" /> Delivery address</strong
+                                v-if="order.fulfillment_method === 'delivery'"
                             >
+                                <MapPin :size="14" /> Delivery address
+                            </strong>
                             <span>{{ order.shipping_address }}</span>
                             <strong class="delivery-phone"
                                 ><Phone :size="14" /> Contact</strong
@@ -224,6 +307,75 @@ function peso(amount: number): string {
     font-weight: 750;
 }
 
+.order-filter-bar {
+    display: grid;
+    grid-template-columns: minmax(220px, 1fr) minmax(190px, 220px) auto;
+    align-items: end;
+    gap: 14px;
+    margin-bottom: 16px;
+}
+
+.order-search {
+    display: flex;
+    min-width: 0;
+    height: 40px;
+    align-items: center;
+    gap: 9px;
+    border: 1px solid #e2e5e1;
+    border-radius: 9px;
+    background: #fff;
+    padding: 0 11px;
+    color: #7f8781;
+}
+
+.order-search input {
+    width: 100%;
+    min-width: 0;
+    border: 0;
+    outline: none;
+    background: transparent;
+    color: #38413b;
+    font-size: 11px;
+}
+
+.order-search input::placeholder {
+    color: #959c97;
+}
+
+.order-status-filter {
+    display: flex;
+    min-width: 0;
+    height: 40px;
+    align-items: center;
+    gap: 9px;
+    border: 1px solid #e2e5e1;
+    border-radius: 9px;
+    background: #fff;
+    padding: 0 10px;
+}
+
+.order-status-filter > span {
+    color: #7c847e;
+    font-size: 10px;
+    white-space: nowrap;
+}
+
+.order-status-filter select {
+    width: 100%;
+    min-width: 0;
+    border: 0;
+    outline: none;
+    background: transparent;
+    color: #38413b;
+    font-size: 11px;
+}
+
+.order-filter-bar > button {
+    min-height: 40px;
+    padding: 0 15px;
+    white-space: nowrap;
+}
+
 .admin-orders-list {
     display: grid;
     gap: 10px;
@@ -268,6 +420,18 @@ function peso(amount: number): string {
     margin-top: 5px;
     color: #8c938e;
     font-size: 9px;
+}
+
+.admin-order-number .admin-order-review {
+    display: inline-flex;
+    width: fit-content;
+    margin-top: 8px;
+    border-radius: 999px;
+    background: #fff1e2;
+    padding: 4px 7px;
+    color: #b85905;
+    font-size: 8px;
+    font-weight: 800;
 }
 
 .admin-order-customer {
@@ -439,6 +603,21 @@ function peso(amount: number): string {
 
 .pagination-link-disabled {
     color: #b2b8b2;
+}
+
+@media (max-width: 850px) {
+    .order-filter-bar {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        gap: 12px;
+    }
+
+    .order-search {
+        grid-column: 1 / -1;
+    }
+
+    .order-filter-bar > button {
+        width: 100%;
+    }
 }
 
 @media (max-width: 700px) {

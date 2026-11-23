@@ -3,7 +3,6 @@ import { ref } from 'vue';
 import { Form, Head, Link } from '@inertiajs/vue3';
 import { LockKeyhole, Mail } from '@lucide/vue';
 import InputError from '@/components/InputError.vue';
-import PasskeyVerify from '@/components/PasskeyVerify.vue';
 import PasswordInput from '@/components/PasswordInput.vue';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
@@ -59,14 +58,13 @@ defineProps<{
         Administrator access is available to authorized accounts only.
     </p>
 
-    <PasskeyVerify class="auth-passkey" />
-
     <Form
         v-bind="store.form()"
         :reset-on-success="['password']"
         v-slot="{ errors, processing }"
         class="auth-form"
     >
+        <input type="hidden" name="account_type" :value="selectedRole" />
         <div class="grid gap-3">
             <div class="grid gap-1.5">
                 <Label for="email">Email address</Label>

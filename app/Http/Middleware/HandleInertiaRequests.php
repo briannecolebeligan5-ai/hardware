@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Models\Order;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 
@@ -41,6 +42,12 @@ class HandleInertiaRequests extends Middleware
             'auth' => [
                 'user' => $request->user(),
             ],
+            'adminOrderAlerts' => $request->user()?->is_admin
+                ? fn (): array => [
+                    'pendingCount' => Order::query()->where('status', 'pending')->count(),
+                    'latestOrderId' => (int) (Order::query()->max('id') ?? 0),
+                ]
+                : ['pendingCount' => 0, 'latestOrderId' => 0],
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
         ];
     }

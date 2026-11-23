@@ -1,26 +1,86 @@
 <script setup lang="ts">
-import { computed } from 'vue';
-import { Link, usePage } from '@inertiajs/vue3';
+import { computed, onMounted, onUnmounted, watch } from 'vue';
+import { Link, router, usePage } from '@inertiajs/vue3';
+import { toast } from 'vue-sonner';
 import {
     ClipboardList,
     Hammer,
     LayoutDashboard,
     LogOut,
     Package,
+    UserRound,
 } from '@lucide/vue';
 import { dashboard } from '@/routes/admin';
 import { index as ordersIndex } from '@/routes/admin/orders';
 import { index as productsIndex } from '@/routes/admin/products';
-import { logout } from '@/routes';
+import { index as customersIndex } from '@/routes/admin/customers';
+import { home, logout } from '@/routes';
+import { Toaster } from '@/components/ui/sonner';
 
 const page = usePage();
 const currentUrl = computed(() => page.url);
 const userName = computed(() => page.props.auth.user.name);
+const adminOrderAlerts = computed(() => page.props.adminOrderAlerts);
+const pendingOrdersCount = computed(() => adminOrderAlerts.value.pendingCount);
+const latestOrderId = computed(() => adminOrderAlerts.value.latestOrderId);
 const navItems = [
     { label: 'Overview', href: dashboard().url, icon: LayoutDashboard },
     { label: 'Orders', href: ordersIndex().url, icon: ClipboardList },
     { label: 'Inventory', href: productsIndex().url, icon: Package },
+    {
+        label: 'Customers',
+        href: customersIndex().url,
+        icon: UserRound,
+    },
 ];
+
+let alertPollingTimer: number | undefined;
+let isPollingForAlerts = false;
+let lastSeenOrderId = latestOrderId.value;
+
+watch(latestOrderId, (currentOrderId) => {
+    if (currentOrderId > lastSeenOrderId) {
+        toast.info(
+            'A new customer order has been placed. Check Orders to review it.',
+        );
+    }
+
+    lastSeenOrderId = currentOrderId;
+});
+
+function refreshOrderAlerts() {
+    if (isPollingForAlerts || document.visibilityState === 'hidden') {
+        return;
+    }
+
+    isPollingForAlerts = true;
+    router.reload({
+        only: ['adminOrderAlerts'],
+        onFinish: () => {
+            isPollingForAlerts = false;
+        },
+    });
+}
+
+onMounted(() => {
+    alertPollingTimer = window.setInterval(refreshOrderAlerts, 30_000);
+});
+
+onUnmounted(() => {
+    if (alertPollingTimer !== undefined) {
+        window.clearInterval(alertPollingTimer);
+    }
+});
+
+function confirmLogout(event: MouseEvent) {
+    if (!window.confirm('Are you sure you want to log out?')) {
+        event.preventDefault();
+
+        return;
+    }
+
+    router.flushAll();
+}
 </script>
 
 <template>
@@ -50,11 +110,20 @@ const navItems = [
                 >
                     <component :is="item.icon" :size="18" />
                     <span>{{ item.label }}</span>
+                    <span
+                        v-if="item.label === 'Orders' && pendingOrdersCount > 0"
+                        class="admin-order-count"
+                        :aria-label="`${pendingOrdersCount} orders awaiting confirmation`"
+                    >
+                        {{
+                            pendingOrdersCount > 99 ? '99+' : pendingOrdersCount
+                        }}
+                    </span>
                 </Link>
             </nav>
 
             <div class="admin-sidebar-bottom">
-                <Link href="/" class="admin-store-link">
+                <Link :href="home()" class="admin-store-link">
                     <Package :size="17" /> View storefront
                 </Link>
                 <div class="admin-user">
@@ -71,6 +140,7 @@ const navItems = [
                         as="button"
                         class="admin-logout"
                         aria-label="Sign out"
+                        @click="confirmLogout"
                     >
                         <LogOut :size="16" />
                     </Link>
@@ -96,6 +166,7 @@ const navItems = [
                 <slot />
             </main>
         </div>
+        <Toaster position="top-right" />
     </div>
 </template>
 
@@ -172,6 +243,7 @@ const navItems = [
 }
 
 .admin-nav-link {
+    position: relative;
     display: flex;
     min-height: 42px;
     align-items: center;
@@ -185,6 +257,21 @@ const navItems = [
     transition:
         background 0.15s ease,
         color 0.15s ease;
+}
+
+.admin-order-count {
+    display: inline-flex;
+    min-width: 18px;
+    height: 18px;
+    align-items: center;
+    justify-content: center;
+    margin-left: auto;
+    border-radius: 999px;
+    background: #d94c35;
+    padding: 0 5px;
+    color: #fff;
+    font-size: 9px;
+    font-weight: 800;
 }
 
 .admin-nav-link:hover,
@@ -257,9 +344,16 @@ const navItems = [
 }
 
 .admin-logout {
+    display: grid;
+    width: 30px;
+    height: 30px;
+    flex: none;
+    place-items: center;
     border: 0;
+    border-radius: 7px;
     background: transparent;
     color: #858d87;
+    cursor: pointer;
 }
 
 .admin-main {
@@ -325,10 +419,9 @@ const navItems = [
 
     .admin-brand > span:last-child,
     .admin-nav-label,
-    .admin-nav-link span,
+    .admin-nav-link > span:first-of-type,
     .admin-sidebar-bottom .admin-store-link,
-    .admin-user-copy,
-    .admin-logout {
+    .admin-user-copy {
         display: none;
     }
 
@@ -337,8 +430,26 @@ const navItems = [
         padding: 0;
     }
 
+    .admin-order-count {
+        position: absolute;
+        top: -4px;
+        right: -4px;
+        min-width: 16px;
+        height: 16px;
+        margin: 0;
+        padding: 0 4px;
+    }
+
     .admin-user {
+        flex-direction: column;
         justify-content: center;
+        gap: 7px;
+        padding-top: 9px;
+    }
+
+    .admin-logout {
+        width: 28px;
+        height: 28px;
     }
 
     .admin-main {

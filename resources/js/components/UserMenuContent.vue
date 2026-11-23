@@ -16,7 +16,13 @@ type Props = {
     user: User;
 };
 
-const handleLogout = () => {
+const handleLogout = (event: MouseEvent) => {
+    if (!window.confirm('Are you sure you want to log out?')) {
+        event.preventDefault();
+
+        return;
+    }
+
     router.flushAll();
 };
 

@@ -15,6 +15,12 @@ class StoreController extends Controller
     public function index(Request $request): Response
     {
         $customer = $request->user();
+        $initialTab = match ($request->query('tab')) {
+            'cart' => 'cart',
+            'orders' => 'orders',
+            'profile' => 'profile',
+            default => 'shop',
+        };
         $products = Product::query()
             ->where('is_active', true)
             ->orderBy('category')
@@ -29,6 +35,7 @@ class StoreController extends Controller
                 'image_url' => $product->image_url,
                 'price' => (float) $product->price,
                 'stock' => $product->stock,
+                'low_stock_threshold' => $product->low_stock_threshold,
             ]);
 
         $orders = $customer instanceof User
@@ -38,6 +45,9 @@ class StoreController extends Controller
                     'order_number' => $order->order_number,
                     'date' => $order->created_at->format('M j, Y'),
                     'status' => $order->status,
+                    'fulfillment_method' => $order->fulfillment_method,
+                    'shipping_address' => $order->shipping_address,
+                    'phone' => $order->phone,
                     'total' => (float) $order->total,
                     'items' => $order->items->map(fn ($item): array => [
                         'product_id' => $item->product_id,
@@ -65,6 +75,7 @@ class StoreController extends Controller
             : collect();
 
         return Inertia::render('Welcome', [
+            'initialTab' => $initialTab,
             'products' => $products,
             'orders' => $orders,
             'addresses' => $addresses,

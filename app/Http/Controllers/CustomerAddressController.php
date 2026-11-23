@@ -4,12 +4,15 @@ namespace App\Http\Controllers;
 
 use App\Models\User;
 use App\Models\UserAddress;
+use App\Support\AuditLogger;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
 class CustomerAddressController extends Controller
 {
+    public function __construct(private readonly AuditLogger $auditLogger) {}
+
     public function store(Request $request): RedirectResponse
     {
         $user = $request->user();
@@ -28,10 +31,11 @@ class CustomerAddressController extends Controller
                 ]);
             }
 
-            $user->addresses()->create([
+            $address = $user->addresses()->create([
                 ...$validated,
                 'is_default' => $isDefault,
             ]);
+            $this->auditLogger->record($user, 'address.created', $address);
         });
 
         return back()->with('success', 'Delivery address saved.');
@@ -64,6 +68,12 @@ class CustomerAddressController extends Controller
                 ...$validated,
                 'is_default' => $isDefault,
             ]);
+            $this->auditLogger->record(
+                $user,
+                'address.updated',
+                $address,
+                ['fields_changed' => implode(',', array_keys($validated))],
+            );
 
             if (! $isDefault && $address->wasChanged('is_default')) {
                 $replacement = $user->addresses()
@@ -89,6 +99,7 @@ class CustomerAddressController extends Controller
                 ->lockForUpdate()
                 ->findOrFail($address->id);
             $wasDefault = $address->is_default;
+            $this->auditLogger->record($user, 'address.deleted', $address);
             $address->delete();
 
             if ($wasDefault) {

@@ -22,6 +22,7 @@ class Product extends Model
         'description',
         'price',
         'stock',
+        'low_stock_threshold',
         'image_url',
         'is_active',
     ];
@@ -34,6 +35,7 @@ class Product extends Model
         return [
             'price' => 'decimal:2',
             'stock' => 'integer',
+            'low_stock_threshold' => 'integer',
             'is_active' => 'boolean',
         ];
     }

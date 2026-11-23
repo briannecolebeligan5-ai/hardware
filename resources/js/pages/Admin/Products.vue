@@ -1,10 +1,11 @@
 <script setup lang="ts">
 import { ref } from 'vue';
-import { Head, Link, useForm } from '@inertiajs/vue3';
-import { Check, Package, Pencil, Plus, Search, X } from '@lucide/vue';
+import { Head, Link, router, useForm } from '@inertiajs/vue3';
+import { Check, Package, Pencil, Plus, Search, Trash2, X } from '@lucide/vue';
 import AdminLayout from '@/layouts/AdminLayout.vue';
 import {
     store as createProduct,
+    destroy as deleteProduct,
     update as updateProduct,
 } from '@/actions/App/Http/Controllers/Admin/ProductController';
 import { index as ordersIndex } from '@/routes/admin/orders';
@@ -19,6 +20,7 @@ type Product = {
     description: string | null;
     price: string | number;
     stock: number;
+    low_stock_threshold: number;
     image_url: string | null;
     is_active: boolean;
 };
@@ -30,6 +32,7 @@ const props = defineProps<{
 
 const editingId = ref<number | null>(null);
 const search = ref('');
+const inventoryFilter = ref<'all' | 'low' | 'out'>('all');
 const form = useForm({
     sku: '',
     name: '',
@@ -37,6 +40,7 @@ const form = useForm({
     description: '',
     price: '',
     stock: 0,
+    low_stock_threshold: 5,
     image_url: '',
     is_active: true,
 });
@@ -44,11 +48,20 @@ const form = useForm({
 const filteredProducts = () => {
     const query = search.value.trim().toLowerCase();
 
-    return props.products.filter((product) =>
-        `${product.name} ${product.sku} ${product.category}`
-            .toLowerCase()
-            .includes(query),
-    );
+    return props.products.filter((product) => {
+        const matchesSearch =
+            `${product.name} ${product.sku} ${product.category}`
+                .toLowerCase()
+                .includes(query);
+        const matchesFilter =
+            inventoryFilter.value === 'all' ||
+            (inventoryFilter.value === 'low' &&
+                product.stock > 0 &&
+                product.stock <= product.low_stock_threshold) ||
+            (inventoryFilter.value === 'out' && product.stock === 0);
+
+        return matchesSearch && matchesFilter;
+    });
 };
 
 function editProduct(product: Product) {
@@ -59,6 +72,7 @@ function editProduct(product: Product) {
     form.description = product.description ?? '';
     form.price = String(product.price);
     form.stock = product.stock;
+    form.low_stock_threshold = product.low_stock_threshold;
     form.image_url = product.image_url ?? '';
     form.is_active = product.is_active;
     form.clearErrors();
@@ -72,6 +86,7 @@ function resetForm() {
     form.description = '';
     form.price = '';
     form.stock = 0;
+    form.low_stock_threshold = 5;
     form.image_url = '';
     form.is_active = true;
     form.clearErrors();
@@ -90,6 +105,20 @@ function saveProduct() {
     form.patch(updateProduct.url(editingId.value), {
         preserveScroll: true,
         onSuccess: resetForm,
+    });
+}
+
+function removeProduct(product: Product) {
+    if (
+        !window.confirm(
+            `Delete "${product.name}" from inventory? Existing order history will be preserved.`,
+        )
+    ) {
+        return;
+    }
+
+    router.delete(deleteProduct.url(product.id), {
+        preserveScroll: true,
     });
 }
 </script>
@@ -215,6 +244,19 @@ function saveProduct() {
                             }}</small>
                         </label>
                         <label class="admin-field">
+                            <span>Low-stock alert level</span>
+                            <input
+                                v-model.number="form.low_stock_threshold"
+                                required
+                                min="0"
+                                step="1"
+                                type="number"
+                            />
+                            <small v-if="form.errors.low_stock_threshold">{{
+                                form.errors.low_stock_threshold
+                            }}</small>
+                        </label>
+                        <label class="admin-field">
                             <span>Product image URL <em>optional</em></span>
                             <input
                                 v-model="form.image_url"
@@ -277,6 +319,14 @@ function saveProduct() {
                             placeholder="Search inventory"
                         />
                     </label>
+                    <label class="inventory-filter">
+                        <span class="sr-only">Filter inventory</span>
+                        <select v-model="inventoryFilter">
+                            <option value="all">All items</option>
+                            <option value="low">Low stock</option>
+                            <option value="out">Out of stock</option>
+                        </select>
+                    </label>
                 </div>
 
                 <div class="admin-table-wrap">
@@ -320,11 +370,17 @@ function saveProduct() {
                                         class="stock-count"
                                         :class="{
                                             'stock-count-low':
-                                                product.stock <= 5,
+                                                product.stock > 0 &&
+                                                product.stock <=
+                                                    product.low_stock_threshold,
                                         }"
                                     >
                                         {{ product.stock }}
                                     </span>
+                                    <small class="inventory-threshold">
+                                        Alert at
+                                        {{ product.low_stock_threshold }}
+                                    </small>
                                 </td>
                                 <td>
                                     <span
@@ -348,6 +404,13 @@ function saveProduct() {
                                         @click="editProduct(product)"
                                     >
                                         <Pencil :size="14" /> Edit
+                                    </button>
+                                    <button
+                                        class="delete-product"
+                                        :aria-label="`Delete ${product.name}`"
+                                        @click="removeProduct(product)"
+                                    >
+                                        <Trash2 :size="14" /> Delete
                                     </button>
                                 </td>
                             </tr>
@@ -565,6 +628,24 @@ function saveProduct() {
     color: #919993;
 }
 
+.inventory-filter select {
+    min-height: 34px;
+    border: 1px solid #e2e5e1;
+    border-radius: 7px;
+    background: #fff;
+    padding: 0 9px;
+    color: #59615c;
+    font: inherit;
+    font-size: 10px;
+}
+
+.inventory-threshold {
+    display: block;
+    margin-top: 4px;
+    color: #929993;
+    font-size: 8px;
+}
+
 .inventory-search input {
     border: 0;
     box-shadow: none !important;
@@ -601,18 +682,29 @@ function saveProduct() {
 }
 
 .inventory-actions {
+    white-space: nowrap;
     text-align: right;
 }
 
-.edit-product {
+.edit-product,
+.delete-product {
     display: inline-flex;
     align-items: center;
     gap: 5px;
     border: 0;
     background: transparent;
-    color: #bf6106;
     font-size: 9px;
     font-weight: 750;
+    cursor: pointer;
+}
+
+.edit-product {
+    color: #bf6106;
+}
+
+.delete-product {
+    margin-left: 8px;
+    color: #b63b3b;
 }
 
 .inventory-no-results {

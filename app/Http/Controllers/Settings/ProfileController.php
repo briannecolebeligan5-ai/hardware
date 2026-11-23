@@ -5,28 +5,24 @@ namespace App\Http\Controllers\Settings;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Settings\ProfileDeleteRequest;
 use App\Http\Requests\Settings\ProfileUpdateRequest;
-<<<<<<< HEAD
-=======
-use Illuminate\Contracts\Auth\MustVerifyEmail;
->>>>>>> 2f69df1bd05cb22bbc35f51210491c91039f0121
+use App\Support\AuditLogger;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
 use Inertia\Response;
 
 class ProfileController extends Controller
 {
+    public function __construct(private readonly AuditLogger $auditLogger) {}
+
     /**
      * Show the user's profile settings page.
      */
     public function edit(Request $request): Response
     {
         return Inertia::render('settings/Profile', [
-<<<<<<< HEAD
-=======
-            'mustVerifyEmail' => $request->user() instanceof MustVerifyEmail,
->>>>>>> 2f69df1bd05cb22bbc35f51210491c91039f0121
             'status' => $request->session()->get('status'),
         ]);
     }
@@ -36,16 +32,23 @@ class ProfileController extends Controller
      */
     public function update(ProfileUpdateRequest $request): RedirectResponse
     {
-        $request->user()->fill($request->validated());
+        $user = $request->user();
+        $validated = $request->validated();
+        $user->fill($validated);
+        $changedFields = array_keys($user->getDirty());
 
-<<<<<<< HEAD
-=======
-        if ($request->user()->isDirty('email')) {
-            $request->user()->email_verified_at = null;
-        }
+        DB::transaction(function () use ($user, $changedFields): void {
+            $user->save();
 
->>>>>>> 2f69df1bd05cb22bbc35f51210491c91039f0121
-        $request->user()->save();
+            if ($changedFields !== []) {
+                $this->auditLogger->record(
+                    $user,
+                    'customer.profile_updated',
+                    $user,
+                    ['fields_changed' => implode(',', $changedFields)],
+                );
+            }
+        });
 
         Inertia::flash('toast', ['type' => 'success', 'message' => __('Profile updated.')]);
 
@@ -59,6 +62,7 @@ class ProfileController extends Controller
     {
         $user = $request->user();
 
+        $this->auditLogger->record($user, 'customer.account_deleted', $user);
         Auth::logout();
 
         $user->delete();

@@ -1,6 +1,12 @@
 <script setup lang="ts">
 import { Head, Link } from '@inertiajs/vue3';
-import { BadgeDollarSign, ClipboardList, Package, Timer } from '@lucide/vue';
+import {
+    BadgeDollarSign,
+    ClipboardList,
+    Package,
+    TrendingUp,
+    Timer,
+} from '@lucide/vue';
 import AdminLayout from '@/layouts/AdminLayout.vue';
 import { index as ordersIndex } from '@/routes/admin/orders';
 import { index as productsIndex } from '@/routes/admin/products';
@@ -22,10 +28,21 @@ const props = defineProps<{
         revenue: number;
         orders: number;
         pending: number;
+        completed_sales: number;
+        completed_orders: number;
+        monthly_growth: number | null;
         low_stock: number;
     };
     recentOrders: Order[];
     salesTrend: { label: string; total: number }[];
+    categorySales: { category: string; total: number }[];
+    lowStockProducts: {
+        id: number;
+        name: string;
+        sku: string;
+        stock: number;
+        low_stock_threshold: number;
+    }[];
 }>();
 
 const statCards: {
@@ -58,9 +75,27 @@ const statCards: {
         tone: 'amber',
     },
     {
+        label: 'Completed sales',
+        value: (stats) =>
+            `₱${stats.completed_sales.toLocaleString('en-PH', { minimumFractionDigits: 2 })}`,
+        caption: `${props.stats.completed_orders.toLocaleString()} completed orders`,
+        icon: BadgeDollarSign,
+        tone: 'green',
+    },
+    {
+        label: 'Monthly growth',
+        value: (stats) =>
+            stats.monthly_growth === null
+                ? 'New sales'
+                : `${stats.monthly_growth > 0 ? '+' : ''}${stats.monthly_growth.toLocaleString('en-PH')}%`,
+        caption: 'Revenue compared with last month',
+        icon: TrendingUp,
+        tone: 'blue',
+    },
+    {
         label: 'Low inventory',
         value: (stats) => stats.low_stock.toLocaleString(),
-        caption: 'Active products with 5 or fewer units',
+        caption: 'Products at or below their alert level',
         icon: Package,
         tone: 'green',
     },
@@ -144,6 +179,70 @@ const maxDailySales = Math.max(...props.salesTrend.map((day) => day.total), 1);
                 </div>
             </div>
         </section>
+
+        <div class="dashboard-report-grid">
+            <section class="admin-panel">
+                <div class="admin-panel-heading">
+                    <div>
+                        <h2>Sales by category</h2>
+                        <p>Non-cancelled order totals by product category.</p>
+                    </div>
+                </div>
+                <div v-if="categorySales.length" class="category-sales-list">
+                    <div
+                        v-for="category in categorySales"
+                        :key="category.category"
+                        class="category-sales-row"
+                    >
+                        <strong>{{ category.category }}</strong>
+                        <span>{{ peso(category.total) }}</span>
+                    </div>
+                </div>
+                <div v-else class="dashboard-panel-empty">
+                    Sales by category will appear after orders are placed.
+                </div>
+            </section>
+
+            <section class="admin-panel">
+                <div class="admin-panel-heading">
+                    <div>
+                        <h2>Low-stock alerts</h2>
+                        <p>
+                            {{ stats.low_stock }} active products need
+                            attention.
+                        </p>
+                    </div>
+                    <Link :href="productsIndex()" class="admin-inline-link">
+                        Inventory <span aria-hidden="true">→</span>
+                    </Link>
+                </div>
+                <div
+                    v-if="lowStockProducts.length"
+                    class="dashboard-low-stock-list"
+                >
+                    <div
+                        v-for="product in lowStockProducts"
+                        :key="product.id"
+                        class="dashboard-low-stock-row"
+                    >
+                        <span>
+                            <strong>{{ product.name }}</strong>
+                            <small>{{ product.sku }}</small>
+                        </span>
+                        <span class="dashboard-stock-value">
+                            {{ product.stock }} left
+                            <small
+                                >Alert at
+                                {{ product.low_stock_threshold }}</small
+                            >
+                        </span>
+                    </div>
+                </div>
+                <div v-else class="dashboard-panel-empty">
+                    No active products are below their alert level.
+                </div>
+            </section>
+        </div>
 
         <section class="admin-panel">
             <div class="admin-panel-heading">
@@ -336,6 +435,61 @@ const maxDailySales = Math.max(...props.salesTrend.map((day) => day.total), 1);
 
 .sales-chart-panel {
     margin-bottom: 16px;
+}
+
+.dashboard-report-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+    margin-bottom: 16px;
+}
+
+.category-sales-list,
+.dashboard-low-stock-list {
+    display: grid;
+}
+
+.category-sales-row,
+.dashboard-low-stock-row {
+    display: flex;
+    min-height: 48px;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    border-top: 1px solid #eef0ed;
+    padding: 10px 16px;
+    color: #555e59;
+    font-size: 10px;
+}
+
+.category-sales-row strong,
+.dashboard-low-stock-row strong {
+    color: #37403a;
+    font-weight: 720;
+}
+
+.dashboard-low-stock-row small {
+    display: block;
+    margin-top: 4px;
+    color: #89918c;
+    font-size: 8px;
+}
+
+.dashboard-stock-value {
+    color: #b95d06;
+    font-weight: 750;
+    text-align: right;
+}
+
+.dashboard-panel-empty {
+    display: grid;
+    min-height: 90px;
+    place-items: center;
+    border-top: 1px solid #eef0ed;
+    padding: 14px;
+    color: #89918c;
+    font-size: 9px;
+    text-align: center;
 }
 
 .chart-period {
@@ -533,6 +687,10 @@ const maxDailySales = Math.max(...props.salesTrend.map((day) => day.total), 1);
 
     .admin-button {
         flex: 1;
+    }
+
+    .dashboard-report-grid {
+        grid-template-columns: 1fr;
     }
 }
 </style>

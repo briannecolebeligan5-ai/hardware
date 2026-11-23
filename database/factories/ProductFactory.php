@@ -24,6 +24,7 @@ class ProductFactory extends Factory
             'description' => fake()->sentence(),
             'price' => fake()->randomFloat(2, 10, 5000),
             'stock' => fake()->numberBetween(0, 100),
+            'low_stock_threshold' => 5,
             'image_url' => null,
             'is_active' => true,
         ];

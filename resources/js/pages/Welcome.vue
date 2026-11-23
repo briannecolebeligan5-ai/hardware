@@ -14,6 +14,7 @@ import {
     Minus,
     Package,
     Plus,
+    Pencil,
     Search,
     ShoppingBag,
     ShoppingCart,
@@ -28,7 +29,15 @@ import {
     update as updateAddress,
 } from '@/actions/App/Http/Controllers/CustomerAddressController';
 import { dashboard as adminDashboard } from '@/routes/admin';
-import { login, logout, register } from '@/routes';
+import { home, login, logout, register } from '@/routes';
+import { edit as editProfile } from '@/routes/profile';
+import {
+    Dialog,
+    DialogContent,
+    DialogDescription,
+    DialogHeader,
+    DialogTitle,
+} from '@/components/ui/dialog';
 import type { Component } from 'vue';
 
 type Product = {
@@ -40,6 +49,7 @@ type Product = {
     image_url: string | null;
     price: number;
     stock: number;
+    low_stock_threshold: number;
 };
 
 type Order = {
@@ -48,6 +58,9 @@ type Order = {
     date: string;
     status: string;
     total: number;
+    fulfillment_method: 'pickup' | 'delivery';
+    shipping_address: string;
+    phone: string;
     items: {
         product_id: number | null;
         product_name: string;
@@ -76,6 +89,7 @@ type CustomerAddress = {
 };
 
 const props = defineProps<{
+    initialTab: 'shop' | 'cart' | 'orders' | 'profile';
     products: Product[];
     orders: Order[];
     addresses: CustomerAddress[];
@@ -161,19 +175,20 @@ const mobileTabs = [
     { id: 'profile', label: 'Profile', icon: UserRound },
 ] as const;
 
-const activeTab = ref<'shop' | 'cart' | 'orders' | 'profile'>('shop');
+const activeTab = ref(props.initialTab);
+const productDetailsOpen = ref(false);
+const selectedProduct = ref<Product | null>(null);
 const mobileHomeSelected = ref(false);
 const activeCategory = ref('All');
 const search = ref('');
 const searchInput = ref('');
 const cart = ref<Record<number, number>>(restoreCart());
-<<<<<<< HEAD
 const selectedQuantities = ref<Record<number, number>>({});
-=======
->>>>>>> 2f69df1bd05cb22bbc35f51210491c91039f0121
 const form = useForm({
     items: [] as { product_id: number; quantity: number }[],
     address_id: null as number | null,
+    fulfillment_method: 'delivery' as 'pickup' | 'delivery',
+    pickup_phone: '',
 });
 const addressForm = useForm({
     label: '',
@@ -239,8 +254,29 @@ watch(
                 addresses[0]?.id ??
                 null;
         }
+
+        if (!form.pickup_phone) {
+            form.pickup_phone =
+                addresses.find((address) => address.is_default)?.phone ??
+                addresses[0]?.phone ??
+                '';
+        }
     },
     { immediate: true },
+);
+
+watch(
+    () => form.fulfillment_method,
+    (method) => {
+        form.clearErrors('address_id', 'pickup_phone');
+
+        if (method === 'pickup' && !form.pickup_phone) {
+            form.pickup_phone =
+                props.addresses.find((address) => address.is_default)?.phone ??
+                props.addresses[0]?.phone ??
+                '';
+        }
+    },
 );
 
 function selectMobileTab(tab: (typeof mobileTabs)[number]['id']) {
@@ -262,6 +298,21 @@ function applySearch() {
     search.value = searchInput.value.trim();
 }
 
+function showProductDetails(product: Product) {
+    selectedProduct.value = product;
+    productDetailsOpen.value = true;
+}
+
+function confirmLogout(event: MouseEvent) {
+    if (!window.confirm('Are you sure you want to log out?')) {
+        event.preventDefault();
+
+        return;
+    }
+
+    router.flushAll();
+}
+
 watch(
     cart,
     (value) => {
@@ -273,7 +324,6 @@ watch(
         } catch (error) {
             console.error('Unable to save the current cart.', error);
         }
-<<<<<<< HEAD
 
         for (const product of props.products) {
             const selectedQuantity = selectedQuantities.value[product.id] ?? 0;
@@ -289,8 +339,6 @@ watch(
                 };
             }
         }
-=======
->>>>>>> 2f69df1bd05cb22bbc35f51210491c91039f0121
     },
     { deep: true },
 );
@@ -321,7 +369,6 @@ function changeQuantity(product: Product, amount: number) {
     cart.value = { ...cart.value, [product.id]: nextQuantity };
 }
 
-<<<<<<< HEAD
 function selectedQuantity(product: Product): number {
     return selectedQuantities.value[product.id] ?? 0;
 }
@@ -360,11 +407,24 @@ function addSelectedQuantityToCart(product: Product) {
     };
 }
 
-=======
->>>>>>> 2f69df1bd05cb22bbc35f51210491c91039f0121
 function placeOrder() {
-    if (selectedAddressId.value === null) {
+    if (
+        form.fulfillment_method === 'delivery' &&
+        selectedAddressId.value === null
+    ) {
         form.setError('address_id', 'Select a delivery address to continue.');
+
+        return;
+    }
+
+    if (
+        form.fulfillment_method === 'pickup' &&
+        form.pickup_phone.trim() === ''
+    ) {
+        form.setError(
+            'pickup_phone',
+            'Enter a contact number for your pickup.',
+        );
 
         return;
     }
@@ -373,7 +433,8 @@ function placeOrder() {
         product_id: product.id,
         quantity,
     }));
-    form.address_id = selectedAddressId.value;
+    form.address_id =
+        form.fulfillment_method === 'delivery' ? selectedAddressId.value : null;
 
     form.post(createOrder.url(), {
         preserveScroll: true,
@@ -516,7 +577,7 @@ function setDefaultAddress(address: CustomerAddress) {
         </header>
 
         <header class="store-header">
-            <Link href="/" class="brand">
+            <Link :href="home()" class="brand">
                 <span class="brand-mark"><Hammer :size="21" /></span>
                 <span>
                     <strong>ELIZAFE</strong>
@@ -701,6 +762,13 @@ function setDefaultAddress(address: CustomerAddress) {
                                         'Reliable quality for everyday projects.'
                                     }}
                                 </p>
+                                <button
+                                    class="product-detail-trigger"
+                                    @click="showProductDetails(product)"
+                                >
+                                    View product details
+                                    <ChevronRight :size="13" />
+                                </button>
                                 <div class="product-footer">
                                     <div>
                                         <strong class="desktop-price">{{
@@ -709,7 +777,6 @@ function setDefaultAddress(address: CustomerAddress) {
                                         <strong class="mobile-price">{{
                                             mobilePeso(product.price)
                                         }}</strong>
-<<<<<<< HEAD
                                         <small class="stock-count"
                                             >{{ product.stock }} in stock</small
                                         >
@@ -775,44 +842,6 @@ function setDefaultAddress(address: CustomerAddress) {
                                             <ShoppingCart :size="16" />
                                         </button>
                                     </div>
-=======
-                                        <small
-                                            >{{ product.stock }} in stock</small
-                                        >
-                                    </div>
-                                    <div
-                                        v-if="cart[product.id]"
-                                        class="quantity-stepper"
-                                        :aria-label="`${cart[product.id]} in cart`"
-                                    >
-                                        <button
-                                            :aria-label="`Remove one ${product.name}`"
-                                            @click="changeQuantity(product, -1)"
-                                        >
-                                            <Minus :size="15" />
-                                        </button>
-                                        <span>{{ cart[product.id] }}</span>
-                                        <button
-                                            :aria-label="`Add one ${product.name}`"
-                                            :disabled="
-                                                cart[product.id] >=
-                                                product.stock
-                                            "
-                                            @click="changeQuantity(product, 1)"
-                                        >
-                                            <Plus :size="15" />
-                                        </button>
-                                    </div>
-                                    <button
-                                        v-else
-                                        class="add-button"
-                                        :disabled="product.stock < 1"
-                                        :aria-label="`Add ${product.name} to cart`"
-                                        @click="changeQuantity(product, 1)"
-                                    >
-                                        <Plus :size="20" />
-                                    </button>
->>>>>>> 2f69df1bd05cb22bbc35f51210491c91039f0121
                                 </div>
                             </div>
                         </article>
@@ -888,13 +917,54 @@ function setDefaultAddress(address: CustomerAddress) {
                             <ShoppingBag :size="19" />
                             <h2>Order summary</h2>
                         </div>
+                        <div
+                            class="fulfillment-choice"
+                            aria-label="Choose pickup or delivery"
+                        >
+                            <label
+                                :class="{
+                                    'fulfillment-choice-selected':
+                                        form.fulfillment_method === 'pickup',
+                                }"
+                            >
+                                <input
+                                    v-model="form.fulfillment_method"
+                                    type="radio"
+                                    value="pickup"
+                                />
+                                <span>
+                                    <strong>Pick up</strong>
+                                    <small>Collect from the store</small>
+                                </span>
+                            </label>
+                            <label
+                                :class="{
+                                    'fulfillment-choice-selected':
+                                        form.fulfillment_method === 'delivery',
+                                }"
+                            >
+                                <input
+                                    v-model="form.fulfillment_method"
+                                    type="radio"
+                                    value="delivery"
+                                />
+                                <span>
+                                    <strong>Delivery</strong>
+                                    <small>Deliver to a saved address</small>
+                                </span>
+                            </label>
+                        </div>
                         <div class="summary-row">
                             <span>Subtotal ({{ cartCount }} items)</span>
                             <strong>{{ peso(cartTotal) }}</strong>
                         </div>
                         <div class="summary-row summary-muted">
-                            <span>Delivery</span>
-                            <span>To be confirmed</span>
+                            <span>Fulfillment</span>
+                            <span>{{
+                                form.fulfillment_method === 'pickup'
+                                    ? 'Pick up at store'
+                                    : 'Delivery'
+                            }}</span>
                         </div>
                         <div class="summary-total">
                             <span>Estimated total</span>
@@ -902,206 +972,254 @@ function setDefaultAddress(address: CustomerAddress) {
                         </div>
 
                         <template v-if="customer">
-                            <span class="field-label">Deliver to</span>
-                            <div
-                                v-if="addresses.length"
-                                class="checkout-address-list"
-                            >
-                                <label
-                                    v-for="address in addresses"
-                                    :key="address.id"
-                                    class="checkout-address-option"
-                                    :class="{
-                                        'checkout-address-option-selected':
-                                            selectedAddressId === address.id,
-                                    }"
-                                >
-                                    <input
-                                        v-model.number="selectedAddressId"
-                                        type="radio"
-                                        name="delivery-address"
-                                        :value="address.id"
-                                    />
-                                    <span class="address-option-copy">
-                                        <span class="address-option-heading">
-                                            <strong>{{ address.label }}</strong>
-                                            <small v-if="address.is_default"
-                                                >DEFAULT</small
-                                            >
-                                        </span>
-                                        <span>{{
-                                            address.recipient_name
-                                        }}</span>
-                                        <span>{{
-                                            address.formatted_address
-                                        }}</span>
-                                        <span>{{ address.phone }}</span>
-                                    </span>
-                                </label>
-                            </div>
-                            <p v-else class="address-empty-hint">
-                                Add a delivery address before placing your
-                                order.
+                            <p class="checkout-customer">
+                                Order for
+                                <strong>{{ customer.name }}</strong> ({{
+                                    customer.email
+                                }})
                             </p>
-                            <button
-                                class="address-add-button"
-                                type="button"
-                                v-if="
-                                    !showAddressForm ||
-                                    addressFormMode !== 'checkout'
-                                "
-                                @click="openAddressForm('checkout')"
+                            <template
+                                v-if="form.fulfillment_method === 'delivery'"
                             >
-                                <Plus :size="15" />
-                                Add a new address
-                            </button>
-                            <div
-                                v-if="
-                                    showAddressForm &&
-                                    addressFormMode === 'checkout'
-                                "
-                                class="address-editor checkout-address-editor"
-                            >
-                                <strong>New delivery address</strong>
-                                <label class="field-label" for="checkout-label"
-                                    >Address label</label
+                                <span class="field-label">Deliver to</span>
+                                <div
+                                    v-if="addresses.length"
+                                    class="checkout-address-list"
                                 >
-                                <input
-                                    id="checkout-label"
-                                    v-model="addressForm.label"
-                                    placeholder="Home, Work, etc."
-                                />
-                                <p
-                                    v-if="addressForm.errors.label"
-                                    class="field-error"
-                                >
-                                    {{ addressForm.errors.label }}
+                                    <label
+                                        v-for="address in addresses"
+                                        :key="address.id"
+                                        class="checkout-address-option"
+                                        :class="{
+                                            'checkout-address-option-selected':
+                                                selectedAddressId ===
+                                                address.id,
+                                        }"
+                                    >
+                                        <input
+                                            v-model.number="selectedAddressId"
+                                            type="radio"
+                                            name="delivery-address"
+                                            :value="address.id"
+                                        />
+                                        <span class="address-option-copy">
+                                            <span
+                                                class="address-option-heading"
+                                            >
+                                                <strong>{{
+                                                    address.label
+                                                }}</strong>
+                                                <small v-if="address.is_default"
+                                                    >DEFAULT</small
+                                                >
+                                            </span>
+                                            <span>{{
+                                                address.recipient_name
+                                            }}</span>
+                                            <span>{{
+                                                address.formatted_address
+                                            }}</span>
+                                            <span>{{ address.phone }}</span>
+                                        </span>
+                                    </label>
+                                </div>
+                                <p v-else class="address-empty-hint">
+                                    Add a delivery address before placing your
+                                    order.
                                 </p>
-                                <label
-                                    class="field-label"
-                                    for="checkout-recipient"
-                                    >Recipient name</label
+                                <button
+                                    class="address-add-button"
+                                    type="button"
+                                    v-if="
+                                        !showAddressForm ||
+                                        addressFormMode !== 'checkout'
+                                    "
+                                    @click="openAddressForm('checkout')"
                                 >
-                                <input
-                                    id="checkout-recipient"
-                                    v-model="addressForm.recipient_name"
-                                    autocomplete="name"
-                                    placeholder="Name of recipient"
-                                />
-                                <p
-                                    v-if="addressForm.errors.recipient_name"
-                                    class="field-error"
+                                    <Plus :size="15" />
+                                    Add a new address
+                                </button>
+                                <div
+                                    v-if="
+                                        showAddressForm &&
+                                        addressFormMode === 'checkout'
+                                    "
+                                    class="address-editor checkout-address-editor"
                                 >
-                                    {{ addressForm.errors.recipient_name }}
+                                    <strong>New delivery address</strong>
+                                    <label
+                                        class="field-label"
+                                        for="checkout-label"
+                                        >Address label</label
+                                    >
+                                    <input
+                                        id="checkout-label"
+                                        v-model="addressForm.label"
+                                        placeholder="Home, Work, etc."
+                                    />
+                                    <p
+                                        v-if="addressForm.errors.label"
+                                        class="field-error"
+                                    >
+                                        {{ addressForm.errors.label }}
+                                    </p>
+                                    <label
+                                        class="field-label"
+                                        for="checkout-recipient"
+                                        >Recipient name</label
+                                    >
+                                    <input
+                                        id="checkout-recipient"
+                                        v-model="addressForm.recipient_name"
+                                        autocomplete="name"
+                                        placeholder="Name of recipient"
+                                    />
+                                    <p
+                                        v-if="addressForm.errors.recipient_name"
+                                        class="field-error"
+                                    >
+                                        {{ addressForm.errors.recipient_name }}
+                                    </p>
+                                    <label
+                                        class="field-label"
+                                        for="checkout-phone"
+                                        >Contact number</label
+                                    >
+                                    <input
+                                        id="checkout-phone"
+                                        v-model="addressForm.phone"
+                                        type="tel"
+                                        autocomplete="tel"
+                                        placeholder="09xx xxx xxxx"
+                                    />
+                                    <p
+                                        v-if="addressForm.errors.phone"
+                                        class="field-error"
+                                    >
+                                        {{ addressForm.errors.phone }}
+                                    </p>
+                                    <label
+                                        class="field-label"
+                                        for="checkout-address-line"
+                                        >Street address</label
+                                    >
+                                    <textarea
+                                        id="checkout-address-line"
+                                        v-model="addressForm.address_line"
+                                        rows="2"
+                                        autocomplete="street-address"
+                                        placeholder="House number, street, barangay"
+                                    />
+                                    <p
+                                        v-if="addressForm.errors.address_line"
+                                        class="field-error"
+                                    >
+                                        {{ addressForm.errors.address_line }}
+                                    </p>
+                                    <div class="address-location-fields">
+                                        <div>
+                                            <label
+                                                class="field-label"
+                                                for="checkout-city"
+                                                >City / Municipality</label
+                                            >
+                                            <input
+                                                id="checkout-city"
+                                                v-model="addressForm.city"
+                                                autocomplete="address-level2"
+                                            />
+                                            <p
+                                                v-if="addressForm.errors.city"
+                                                class="field-error"
+                                            >
+                                                {{ addressForm.errors.city }}
+                                            </p>
+                                        </div>
+                                        <div>
+                                            <label
+                                                class="field-label"
+                                                for="checkout-province"
+                                                >Province</label
+                                            >
+                                            <input
+                                                id="checkout-province"
+                                                v-model="addressForm.province"
+                                                autocomplete="address-level1"
+                                            />
+                                            <p
+                                                v-if="
+                                                    addressForm.errors.province
+                                                "
+                                                class="field-error"
+                                            >
+                                                {{
+                                                    addressForm.errors.province
+                                                }}
+                                            </p>
+                                        </div>
+                                    </div>
+                                    <label
+                                        class="field-label"
+                                        for="checkout-postal"
+                                        >Postal code (optional)</label
+                                    >
+                                    <input
+                                        id="checkout-postal"
+                                        v-model="addressForm.postal_code"
+                                        autocomplete="postal-code"
+                                    />
+                                    <label class="address-default-choice">
+                                        <input
+                                            v-model="addressForm.is_default"
+                                            type="checkbox"
+                                        />
+                                        Set as my default address
+                                    </label>
+                                    <div class="address-editor-actions">
+                                        <button
+                                            class="address-secondary-button"
+                                            type="button"
+                                            @click="cancelAddressForm"
+                                        >
+                                            Cancel
+                                        </button>
+                                        <button
+                                            class="address-save-button"
+                                            type="button"
+                                            :disabled="addressForm.processing"
+                                            @click="saveAddress"
+                                        >
+                                            {{
+                                                addressForm.processing
+                                                    ? 'Saving…'
+                                                    : 'Save address'
+                                            }}
+                                        </button>
+                                    </div>
+                                </div>
+                            </template>
+                            <div v-else class="pickup-contact-fields">
+                                <strong>Pickup contact</strong>
+                                <p>
+                                    We’ll use this number if the store needs to
+                                    contact you about the order.
                                 </p>
-                                <label class="field-label" for="checkout-phone"
-                                    >Contact number</label
-                                >
+                                <label class="field-label" for="pickup-phone">
+                                    Contact number
+                                </label>
                                 <input
-                                    id="checkout-phone"
-                                    v-model="addressForm.phone"
+                                    id="pickup-phone"
+                                    v-model="form.pickup_phone"
                                     type="tel"
                                     autocomplete="tel"
                                     placeholder="09xx xxx xxxx"
                                 />
                                 <p
-                                    v-if="addressForm.errors.phone"
+                                    v-if="form.errors.pickup_phone"
                                     class="field-error"
                                 >
-                                    {{ addressForm.errors.phone }}
+                                    {{ form.errors.pickup_phone }}
                                 </p>
-                                <label
-                                    class="field-label"
-                                    for="checkout-address-line"
-                                    >Street address</label
-                                >
-                                <textarea
-                                    id="checkout-address-line"
-                                    v-model="addressForm.address_line"
-                                    rows="2"
-                                    autocomplete="street-address"
-                                    placeholder="House number, street, barangay"
-                                />
-                                <p
-                                    v-if="addressForm.errors.address_line"
-                                    class="field-error"
-                                >
-                                    {{ addressForm.errors.address_line }}
-                                </p>
-                                <div class="address-location-fields">
-                                    <div>
-                                        <label
-                                            class="field-label"
-                                            for="checkout-city"
-                                            >City / Municipality</label
-                                        >
-                                        <input
-                                            id="checkout-city"
-                                            v-model="addressForm.city"
-                                            autocomplete="address-level2"
-                                        />
-                                        <p
-                                            v-if="addressForm.errors.city"
-                                            class="field-error"
-                                        >
-                                            {{ addressForm.errors.city }}
-                                        </p>
-                                    </div>
-                                    <div>
-                                        <label
-                                            class="field-label"
-                                            for="checkout-province"
-                                            >Province</label
-                                        >
-                                        <input
-                                            id="checkout-province"
-                                            v-model="addressForm.province"
-                                            autocomplete="address-level1"
-                                        />
-                                        <p
-                                            v-if="addressForm.errors.province"
-                                            class="field-error"
-                                        >
-                                            {{ addressForm.errors.province }}
-                                        </p>
-                                    </div>
-                                </div>
-                                <label class="field-label" for="checkout-postal"
-                                    >Postal code (optional)</label
-                                >
-                                <input
-                                    id="checkout-postal"
-                                    v-model="addressForm.postal_code"
-                                    autocomplete="postal-code"
-                                />
-                                <label class="address-default-choice">
-                                    <input
-                                        v-model="addressForm.is_default"
-                                        type="checkbox"
-                                    />
-                                    Set as my default address
-                                </label>
-                                <div class="address-editor-actions">
-                                    <button
-                                        class="address-secondary-button"
-                                        type="button"
-                                        @click="cancelAddressForm"
-                                    >
-                                        Cancel
-                                    </button>
-                                    <button
-                                        class="address-save-button"
-                                        type="button"
-                                        :disabled="addressForm.processing"
-                                        @click="saveAddress"
-                                    >
-                                        {{
-                                            addressForm.processing
-                                                ? 'Saving…'
-                                                : 'Save address'
-                                        }}
-                                    </button>
-                                </div>
                             </div>
                             <p
                                 v-if="form.errors.address_id"
@@ -1116,8 +1234,11 @@ function setDefaultAddress(address: CustomerAddress) {
                                 class="checkout-button"
                                 :disabled="
                                     form.processing ||
-                                    !selectedAddressId ||
-                                    !addresses.length
+                                    (form.fulfillment_method === 'delivery' &&
+                                        (!selectedAddressId ||
+                                            !addresses.length)) ||
+                                    (form.fulfillment_method === 'pickup' &&
+                                        !form.pickup_phone.trim())
                                 "
                                 @click="placeOrder"
                             >
@@ -1182,6 +1303,13 @@ function setDefaultAddress(address: CustomerAddress) {
                                     order.order_number
                                 }}</span>
                                 <p>Placed {{ order.date }}</p>
+                                <span class="order-method-label">
+                                    {{
+                                        order.fulfillment_method === 'pickup'
+                                            ? 'Store pickup'
+                                            : 'Delivery'
+                                    }}
+                                </span>
                             </div>
                             <span
                                 class="status-pill"
@@ -1197,6 +1325,10 @@ function setDefaultAddress(address: CustomerAddress) {
                             >
                                 {{ item.quantity }} × {{ item.product_name }}
                             </span>
+                        </div>
+                        <div class="order-delivery-summary">
+                            <span>{{ order.shipping_address }}</span>
+                            <span>{{ order.phone }}</span>
                         </div>
                         <div class="order-total">
                             <span>Total</span>
@@ -1251,6 +1383,13 @@ function setDefaultAddress(address: CustomerAddress) {
                         <p>{{ customer.email }}</p>
                     </div>
                     <span class="customer-badge">CUSTOMER</span>
+                    <Link
+                        :href="editProfile()"
+                        class="profile-edit-link"
+                        data-test="edit-profile-link"
+                    >
+                        <Pencil :size="14" /> Edit profile
+                    </Link>
                 </div>
                 <div v-else class="profile-card">
                     <span class="profile-avatar"><UserRound :size="28" /></span>
@@ -1266,6 +1405,7 @@ function setDefaultAddress(address: CustomerAddress) {
                     method="post"
                     class="profile-logout-button"
                     data-test="profile-logout-button"
+                    @click="confirmLogout"
                 >
                     <LogOut :size="16" />
                     Log out
@@ -1527,6 +1667,63 @@ function setDefaultAddress(address: CustomerAddress) {
             </span>
             <span><Check :size="14" /> Built for every kind of project</span>
         </footer>
+
+        <Dialog
+            :open="productDetailsOpen"
+            @update:open="productDetailsOpen = $event"
+        >
+            <DialogContent class="product-view-dialog">
+                <DialogHeader>
+                    <DialogTitle>{{ selectedProduct?.name }}</DialogTitle>
+                    <DialogDescription>
+                        Product information and current availability.
+                    </DialogDescription>
+                </DialogHeader>
+                <div v-if="selectedProduct" class="product-view-content">
+                    <div class="product-view-art">
+                        <img
+                            v-if="selectedProduct.image_url"
+                            :src="selectedProduct.image_url"
+                            :alt="selectedProduct.name"
+                        />
+                        <component
+                            v-else
+                            :is="iconFor(selectedProduct.category)"
+                            :size="54"
+                            :stroke-width="1.4"
+                        />
+                    </div>
+                    <div class="product-view-copy">
+                        <span class="product-category">
+                            {{ selectedProduct.category }} ·
+                            {{ selectedProduct.sku }}
+                        </span>
+                        <p>
+                            {{
+                                selectedProduct.description ||
+                                'Reliable quality for everyday projects.'
+                            }}
+                        </p>
+                        <div class="product-view-meta">
+                            <strong>{{ peso(selectedProduct.price) }}</strong>
+                            <span
+                                :class="
+                                    selectedProduct.stock > 0
+                                        ? 'product-available'
+                                        : 'product-unavailable'
+                                "
+                            >
+                                {{
+                                    selectedProduct.stock > 0
+                                        ? `${selectedProduct.stock} in stock`
+                                        : 'Out of stock'
+                                }}
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </DialogContent>
+        </Dialog>
 
         <nav class="mobile-bottom-nav" aria-label="Shop navigation">
             <button
@@ -2082,6 +2279,20 @@ function setDefaultAddress(address: CustomerAddress) {
     line-height: 1.6;
 }
 
+.product-detail-trigger {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    margin-top: 6px;
+    border: 0;
+    background: transparent;
+    padding: 0;
+    color: #b95d06;
+    font-size: 9px;
+    font-weight: 750;
+    cursor: pointer;
+}
+
 .product-footer {
     display: flex;
     align-items: end;
@@ -2107,7 +2318,6 @@ function setDefaultAddress(address: CustomerAddress) {
     font-size: 9px;
 }
 
-<<<<<<< HEAD
 .product-cart-count {
     color: #d67510 !important;
     font-weight: 700;
@@ -2119,8 +2329,6 @@ function setDefaultAddress(address: CustomerAddress) {
     gap: 6px;
 }
 
-=======
->>>>>>> 2f69df1bd05cb22bbc35f51210491c91039f0121
 .add-button {
     display: grid;
     width: 34px;
@@ -2307,6 +2515,46 @@ function setDefaultAddress(address: CustomerAddress) {
     margin: 0;
     color: #262d2a;
     font-size: 14px;
+}
+
+.fulfillment-choice-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+}
+
+.fulfillment-choice {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    border: 1px solid #e4e7e2;
+    border-radius: 9px;
+    padding: 11px;
+    cursor: pointer;
+}
+
+.fulfillment-choice-selected {
+    border-color: #f5820a;
+    background: #fffaf4;
+}
+
+.fulfillment-choice input {
+    width: auto;
+    margin: 2px 0 0;
+    accent-color: #f5820a;
+}
+
+.fulfillment-choice span {
+    display: grid;
+    gap: 4px;
+    color: #7a817d;
+    font-size: 10px;
+    line-height: 1.4;
+}
+
+.fulfillment-choice strong {
+    color: #343b37;
+    font-size: 11px;
 }
 
 .summary-row,
@@ -2724,6 +2972,14 @@ function setDefaultAddress(address: CustomerAddress) {
     font-size: 10px;
 }
 
+.order-method-label {
+    display: inline-block;
+    margin-top: 7px;
+    color: #c96709;
+    font-size: 10px;
+    font-weight: 700;
+}
+
 .status-pill {
     border-radius: 20px;
     background: #fff0df;
@@ -2770,6 +3026,14 @@ function setDefaultAddress(address: CustomerAddress) {
     font-size: 10px;
 }
 
+.order-delivery-summary {
+    display: grid;
+    gap: 4px;
+    margin: -5px 0 14px;
+    color: #737a76;
+    font-size: 10px;
+}
+
 .order-total {
     border-top: 1px solid #eef0ec;
     padding-top: 12px;
@@ -2808,6 +3072,25 @@ function setDefaultAddress(address: CustomerAddress) {
 .profile-card h2 {
     margin: 0;
     font-size: 15px;
+}
+
+.profile-edit-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    border: 1px solid #e7e9e5;
+    border-radius: 7px;
+    background: #fff;
+    padding: 8px 10px;
+    color: #626b65;
+    font-size: 9px;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.profile-edit-link:hover {
+    border-color: #f3c697;
+    color: #b95d06;
 }
 
 .profile-card p,
@@ -2865,6 +3148,73 @@ function setDefaultAddress(address: CustomerAddress) {
 .profile-help {
     display: block;
     margin-top: 14px;
+}
+
+.product-view-dialog {
+    width: min(520px, calc(100vw - 32px));
+    max-width: 520px;
+}
+
+.product-view-content {
+    display: grid;
+    grid-template-columns: minmax(130px, 0.8fr) minmax(0, 1fr);
+    gap: 18px;
+    margin-top: 12px;
+}
+
+.product-view-art {
+    display: grid;
+    min-height: 155px;
+    place-items: center;
+    overflow: hidden;
+    border-radius: 10px;
+    background: #f1f0eb;
+    color: #444b46;
+}
+
+.product-view-art img {
+    width: 100%;
+    height: 100%;
+    min-height: 155px;
+    object-fit: cover;
+}
+
+.product-view-copy > p {
+    margin: 10px 0 16px;
+    color: #727a75;
+    font-size: 11px;
+    line-height: 1.65;
+}
+
+.product-view-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.product-view-meta strong {
+    color: #303833;
+    font-size: 15px;
+}
+
+.product-available,
+.product-unavailable {
+    border-radius: 16px;
+    padding: 5px 8px;
+    font-size: 9px;
+    font-weight: 750;
+}
+
+.product-available {
+    background: #e9f5eb;
+    color: #3c8650;
+}
+
+.product-unavailable {
+    background: #fae9e7;
+    color: #b84239;
 }
 
 .store-footer {
@@ -3328,11 +3678,7 @@ function setDefaultAddress(address: CustomerAddress) {
     .sku-label,
     .product-category,
     .product-details > p,
-<<<<<<< HEAD
     .product-footer .stock-count {
-=======
-    .product-footer small {
->>>>>>> 2f69df1bd05cb22bbc35f51210491c91039f0121
         display: none;
     }
 
@@ -3358,7 +3704,6 @@ function setDefaultAddress(address: CustomerAddress) {
 
     .product-footer {
         min-height: 32px;
-<<<<<<< HEAD
         align-items: stretch;
         flex-direction: column;
         gap: 8px;
@@ -3372,12 +3717,6 @@ function setDefaultAddress(address: CustomerAddress) {
         gap: 4px;
     }
 
-=======
-        align-items: center;
-        margin-top: 0;
-    }
-
->>>>>>> 2f69df1bd05cb22bbc35f51210491c91039f0121
     .product-footer strong {
         color: #283034;
         font-size: 12px;
@@ -3409,13 +3748,10 @@ function setDefaultAddress(address: CustomerAddress) {
         padding: 0 3px;
     }
 
-<<<<<<< HEAD
     .shop-order-controls {
         justify-content: space-between;
     }
 
-=======
->>>>>>> 2f69df1bd05cb22bbc35f51210491c91039f0121
     .empty-state {
         order: 3;
         min-height: 180px;

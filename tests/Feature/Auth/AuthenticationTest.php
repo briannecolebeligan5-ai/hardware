@@ -22,7 +22,34 @@ test('users can authenticate using the login screen', function () {
     $response->assertRedirect(route('dashboard', absolute: false));
 });
 
-<<<<<<< HEAD
+test('only administrators can sign in through the administrator role', function () {
+    $customer = User::factory()->create();
+    $admin = User::factory()->create(['is_admin' => true]);
+
+    $this->from(route('login'))
+        ->post(route('login.store'), [
+            'email' => $customer->email,
+            'password' => 'password',
+            'account_type' => 'administrator',
+        ])
+        ->assertRedirect(route('login'));
+    $this->assertGuest();
+
+    $this->post(route('login.store'), [
+        'email' => $admin->email,
+        'password' => 'password',
+        'account_type' => 'customer',
+    ])->assertRedirect(route('login'));
+    $this->assertGuest();
+
+    $this->post(route('login.store'), [
+        'email' => $admin->email,
+        'password' => 'password',
+        'account_type' => 'administrator',
+    ])->assertRedirect(route('dashboard', absolute: false));
+    $this->assertAuthenticatedAs($admin);
+});
+
 test('users can authenticate without verifying their email address', function () {
     $user = User::factory()->unverified()->create();
 
@@ -35,8 +62,6 @@ test('users can authenticate without verifying their email address', function ()
     $response->assertRedirect(route('dashboard', absolute: false));
 });
 
-=======
->>>>>>> 2f69df1bd05cb22bbc35f51210491c91039f0121
 test('users with two factor enabled are redirected to two factor challenge', function () {
     $this->skipUnlessFortifyHas(Features::twoFactorAuthentication());
 
@@ -73,7 +98,7 @@ test('users can logout', function () {
 
     $response = $this->actingAs($user)->post(route('logout'));
 
-    $response->assertRedirect(route('home'));
+    $response->assertRedirect(route('landing'));
 
     $this->assertGuest();
 });

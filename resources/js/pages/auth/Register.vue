@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Form, Head, Link } from '@inertiajs/vue3';
-import { LockKeyhole, Mail, UserRound } from '@lucide/vue';
+import { LockKeyhole, Mail, MapPin, Phone, UserRound } from '@lucide/vue';
 import InputError from '@/components/InputError.vue';
 import PasswordInput from '@/components/PasswordInput.vue';
 import { Input } from '@/components/ui/input';
@@ -67,13 +67,103 @@ defineOptions({
             </div>
 
             <div class="grid gap-1.5">
+                <Label for="phone">Contact number</Label>
+                <div class="auth-input-wrap">
+                    <Phone class="auth-input-icon" :size="15" />
+                    <Input
+                        id="phone"
+                        type="tel"
+                        required
+                        :tabindex="3"
+                        autocomplete="tel"
+                        name="phone"
+                        placeholder="09xx xxx xxxx"
+                    />
+                </div>
+                <InputError :message="errors.phone" class="auth-field-error" />
+            </div>
+
+            <div class="grid gap-1.5">
+                <Label for="address_line">Street address</Label>
+                <div class="auth-input-wrap">
+                    <MapPin class="auth-input-icon" :size="15" />
+                    <Input
+                        id="address_line"
+                        type="text"
+                        required
+                        :tabindex="4"
+                        autocomplete="street-address"
+                        name="address_line"
+                        placeholder="House number, street, barangay"
+                    />
+                </div>
+                <InputError
+                    :message="errors.address_line"
+                    class="auth-field-error"
+                />
+            </div>
+
+            <div class="grid gap-1.5">
+                <Label for="city">City / Municipality</Label>
+                <div class="auth-input-wrap">
+                    <Input
+                        id="city"
+                        type="text"
+                        required
+                        :tabindex="5"
+                        autocomplete="address-level2"
+                        name="city"
+                        placeholder="City or municipality"
+                    />
+                </div>
+                <InputError :message="errors.city" class="auth-field-error" />
+            </div>
+
+            <div class="grid gap-1.5">
+                <Label for="province">Province</Label>
+                <div class="auth-input-wrap">
+                    <Input
+                        id="province"
+                        type="text"
+                        required
+                        :tabindex="6"
+                        autocomplete="address-level1"
+                        name="province"
+                        placeholder="Province"
+                    />
+                </div>
+                <InputError
+                    :message="errors.province"
+                    class="auth-field-error"
+                />
+            </div>
+
+            <div class="grid gap-1.5">
+                <Label for="postal_code">Postal code (optional)</Label>
+                <div class="auth-input-wrap">
+                    <Input
+                        id="postal_code"
+                        type="text"
+                        :tabindex="7"
+                        autocomplete="postal-code"
+                        name="postal_code"
+                        placeholder="Postal code"
+                    />
+                </div>
+                <InputError
+                    :message="errors.postal_code"
+                    class="auth-field-error"
+                />
+            </div>
+
+            <div class="grid gap-1.5">
                 <Label for="password">Password</Label>
                 <div class="auth-input-wrap auth-password-wrap">
                     <LockKeyhole class="auth-input-icon" :size="15" />
                     <PasswordInput
                         id="password"
                         required
-                        :tabindex="3"
+                        :tabindex="8"
                         autocomplete="new-password"
                         name="password"
                         placeholder="Create a password"
@@ -93,7 +183,7 @@ defineOptions({
                     <PasswordInput
                         id="password_confirmation"
                         required
-                        :tabindex="4"
+                        :tabindex="9"
                         autocomplete="new-password"
                         name="password_confirmation"
                         placeholder="Enter your password again"
@@ -109,7 +199,7 @@ defineOptions({
             <button
                 type="submit"
                 class="auth-submit mt-1"
-                :tabindex="5"
+                :tabindex="10"
                 :disabled="processing"
                 data-test="register-user-button"
             >
@@ -120,7 +210,7 @@ defineOptions({
 
         <div class="auth-switch">
             Already have an account?
-            <Link :href="login()" class="auth-switch-link" :tabindex="6">
+            <Link :href="login()" class="auth-switch-link" :tabindex="11">
                 Sign in
             </Link>
         </div>

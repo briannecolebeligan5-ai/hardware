@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { Link } from '@inertiajs/vue3';
 import { ArrowLeft, Hammer } from '@lucide/vue';
-import { home } from '@/routes';
 
 defineProps<{
     title?: string;
@@ -16,13 +15,13 @@ defineProps<{
                 <span class="auth-decoration auth-decoration-one" />
                 <span class="auth-decoration auth-decoration-two" />
                 <Link
-                    :href="home()"
+                    href="/"
                     class="auth-back"
                     aria-label="Back to Elizafe Hardware"
                 >
                     <ArrowLeft :size="17" />
                 </Link>
-                <Link :href="home()" class="auth-brand-lockup">
+                <Link href="/" class="auth-brand-lockup">
                     <span class="auth-brand-icon"><Hammer :size="22" /></span>
                     <span class="auth-brand-name"
                         >Elizafe<span>Hardware</span></span
@@ -370,30 +369,6 @@ defineProps<{
     color: #818989;
     font-size: 9px;
     line-height: 1.5;
-}
-
-.auth-page .auth-passkey {
-    margin-bottom: 2px;
-}
-
-.auth-page .auth-passkey [data-slot='button'] {
-    min-height: 38px;
-    border-color: #e0e4e1;
-    border-radius: 8px;
-    background: #fff;
-    color: #53605e;
-    font-size: 10px;
-}
-
-.auth-page .auth-passkey .relative {
-    margin-top: 15px;
-    margin-bottom: 15px;
-}
-
-.auth-page .auth-passkey .relative > div:last-child span {
-    background: #f9f9f8;
-    color: #89918f;
-    font-size: 8px;
 }
 
 @media (max-width: 430px) {

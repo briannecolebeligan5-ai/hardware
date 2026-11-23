@@ -27,6 +27,10 @@ test('customers can save multiple delivery addresses and the first becomes defau
         'label' => 'Home',
         'is_default' => true,
     ]);
+    $this->assertDatabaseHas('activity_logs', [
+        'actor_id' => $customer->id,
+        'action' => 'address.created',
+    ]);
 
     $this->from(route('home'))
         ->actingAs($customer)
@@ -75,6 +79,10 @@ test('customers can edit an address and make it the default', function () {
         'is_default' => true,
     ]);
     expect($homeAddress->fresh()->is_default)->toBeFalse();
+    $this->assertDatabaseHas('activity_logs', [
+        'actor_id' => $customer->id,
+        'action' => 'address.updated',
+    ]);
 });
 
 test('removing the default address promotes another saved address', function () {
@@ -93,6 +101,10 @@ test('removing the default address promotes another saved address', function () 
 
     $this->assertDatabaseMissing('user_addresses', ['id' => $defaultAddress->id]);
     expect($otherAddress->fresh()->is_default)->toBeTrue();
+    $this->assertDatabaseHas('activity_logs', [
+        'actor_id' => $customer->id,
+        'action' => 'address.deleted',
+    ]);
 });
 
 test('customers cannot edit another customers address', function () {

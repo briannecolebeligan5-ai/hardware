@@ -19,6 +19,10 @@ declare module '@inertiajs/core' {
         sharedPageProps: {
             name: string;
             auth: Auth;
+            adminOrderAlerts: {
+                pendingCount: number;
+                latestOrderId: number;
+            };
             sidebarOpen: boolean;
             [key: string]: unknown;
         };

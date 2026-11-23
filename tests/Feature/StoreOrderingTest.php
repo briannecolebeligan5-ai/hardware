@@ -26,6 +26,7 @@ test('customers can place an order and inventory is reduced', function () {
             ['product_id' => $product->id, 'quantity' => 2],
         ],
         'address_id' => $address->id,
+        'fulfillment_method' => 'delivery',
     ]);
 
     $response->assertRedirect(route('home'));
@@ -65,6 +66,7 @@ test('customers cannot order more than the available stock', function () {
             ['product_id' => $product->id, 'quantity' => 2],
         ],
         'address_id' => $address->id,
+        'fulfillment_method' => 'delivery',
     ]);
 
     $response->assertSessionHasErrors('items');
@@ -92,6 +94,7 @@ test('customers cannot place an order using another customers address', function
             ['product_id' => $product->id, 'quantity' => 1],
         ],
         'address_id' => $otherAddress->id,
+        'fulfillment_method' => 'delivery',
     ]);
 
     $response->assertSessionHasErrors('address_id');
@@ -103,9 +106,81 @@ test('guests must sign in before placing orders', function () {
     $response = $this->post(route('orders.store'), [
         'items' => [],
         'address_id' => 1,
+        'fulfillment_method' => 'delivery',
     ]);
 
     $response->assertRedirect(route('login'));
+});
+
+test('customers can place pickup orders without a delivery address', function () {
+    $customer = User::factory()->create();
+    $product = Product::factory()->create([
+        'price' => 125.50,
+        'stock' => 5,
+    ]);
+
+    $response = $this->actingAs($customer)->post(route('orders.store'), [
+        'items' => [
+            ['product_id' => $product->id, 'quantity' => 2],
+        ],
+        'fulfillment_method' => 'pickup',
+        'pickup_phone' => '09171234567',
+        'address_id' => null,
+    ]);
+
+    $response->assertRedirect(route('home'));
+    $response->assertSessionHasNoErrors();
+    $this->assertDatabaseHas('orders', [
+        'user_id' => $customer->id,
+        'fulfillment_method' => 'pickup',
+        'shipping_address' => 'Store pickup',
+        'phone' => '09171234567',
+    ]);
+    $this->assertDatabaseHas('order_items', [
+        'product_id' => $product->id,
+        'product_category' => $product->category,
+    ]);
+    $this->assertDatabaseHas('activity_logs', [
+        'actor_id' => $customer->id,
+        'action' => 'order.placed',
+    ]);
+});
+
+test('pickup orders require a contact number', function () {
+    $customer = User::factory()->create();
+    $product = Product::factory()->create(['stock' => 2]);
+
+    $this->actingAs($customer)
+        ->post(route('orders.store'), [
+            'items' => [
+                ['product_id' => $product->id, 'quantity' => 1],
+            ],
+            'fulfillment_method' => 'pickup',
+            'pickup_phone' => '',
+            'address_id' => null,
+        ])
+        ->assertSessionHasErrors('pickup_phone');
+
+    $this->assertDatabaseCount('orders', 0);
+    expect($product->fresh()->stock)->toBe(2);
+});
+
+test('delivery orders require a saved delivery address', function () {
+    $customer = User::factory()->create();
+    $product = Product::factory()->create(['stock' => 2]);
+
+    $this->actingAs($customer)
+        ->post(route('orders.store'), [
+            'items' => [
+                ['product_id' => $product->id, 'quantity' => 1],
+            ],
+            'fulfillment_method' => 'delivery',
+            'address_id' => null,
+        ])
+        ->assertSessionHasErrors('address_id');
+
+    $this->assertDatabaseCount('orders', 0);
+    expect($product->fresh()->stock)->toBe(2);
 });
 
 test('customers only see their own order history', function () {
@@ -143,4 +218,22 @@ test('customers only see their own order history', function () {
         ->where('orders.0.id', $ownOrder->id)
         ->has('addresses', 1)
         ->where('addresses.0.id', $ownAddress->id));
+});
+
+test('customer dashboard shortcuts open the requested shop section', function () {
+    $customer = User::factory()->create();
+
+    $this->actingAs($customer)
+        ->get(route('home', ['tab' => 'orders']))
+        ->assertOk()
+        ->assertInertia(fn ($page) => $page
+            ->component('Welcome')
+            ->where('initialTab', 'orders'));
+
+    $this->actingAs($customer)
+        ->get(route('home', ['tab' => 'invalid']))
+        ->assertOk()
+        ->assertInertia(fn ($page) => $page
+            ->component('Welcome')
+            ->where('initialTab', 'shop'));
 });

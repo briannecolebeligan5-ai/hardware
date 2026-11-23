@@ -4,15 +4,10 @@ namespace App\Providers;
 
 use App\Actions\Fortify\CreateNewUser;
 use App\Actions\Fortify\ResetUserPassword;
-<<<<<<< HEAD
 use App\Models\User;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
-=======
-use Illuminate\Cache\RateLimiting\Limit;
-use Illuminate\Http\Request;
->>>>>>> 2f69df1bd05cb22bbc35f51210491c91039f0121
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Str;
@@ -48,7 +43,6 @@ class FortifyServiceProvider extends ServiceProvider
     {
         Fortify::resetUserPasswordsUsing(ResetUserPassword::class);
         Fortify::createUsersUsing(CreateNewUser::class);
-<<<<<<< HEAD
         Fortify::authenticateUsing(function (Request $request): ?User {
             $username = Fortify::username();
             $user = User::query()->where($username, (string) $request->input($username))->first();
@@ -58,14 +52,19 @@ class FortifyServiceProvider extends ServiceProvider
                 return null;
             }
 
+            $accountType = $request->input('account_type', 'customer');
+
+            if (! in_array($accountType, ['customer', 'administrator'], true)
+                || ($accountType === 'administrator') !== $user->is_admin) {
+                return null;
+            }
+
             if (Hash::needsRehash($user->password)) {
                 $user->forceFill(['password' => Hash::make($password)])->save();
             }
 
             return $user;
         });
-=======
->>>>>>> 2f69df1bd05cb22bbc35f51210491c91039f0121
     }
 
     /**
@@ -88,13 +87,6 @@ class FortifyServiceProvider extends ServiceProvider
             'status' => $request->session()->get('status'),
         ]));
 
-<<<<<<< HEAD
-=======
-        Fortify::verifyEmailView(fn (Request $request) => Inertia::render('auth/VerifyEmail', [
-            'status' => $request->session()->get('status'),
-        ]));
-
->>>>>>> 2f69df1bd05cb22bbc35f51210491c91039f0121
         Fortify::registerView(fn () => Inertia::render('auth/Register', [
             'passwordRules' => Password::defaults()->toPasswordRulesString(),
         ]));
