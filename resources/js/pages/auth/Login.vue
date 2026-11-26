@@ -17,7 +17,8 @@ const selectedRole = ref<'customer' | 'administrator'>('customer');
 defineOptions({
     layout: {
         title: 'Welcome back',
-        description: 'Sign in to continue to Elizafe Hardware.',
+        description: 'Sign in to continue to Lizafe Hardware.',
+        showBranding: false,
     },
 });
 

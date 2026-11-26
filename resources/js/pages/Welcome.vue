@@ -5,9 +5,7 @@ import {
     Check,
     ChevronRight,
     ClipboardList,
-    Drill,
     FileText,
-    Hammer,
     House,
     LogIn,
     LogOut,
@@ -20,7 +18,6 @@ import {
     ShoppingCart,
     Store,
     UserRound,
-    Wrench,
 } from '@lucide/vue';
 import { store as createOrder } from '@/actions/App/Http/Controllers/OrderController';
 import {
@@ -38,7 +35,6 @@ import {
     DialogHeader,
     DialogTitle,
 } from '@/components/ui/dialog';
-import type { Component } from 'vue';
 
 type Product = {
     id: number;
@@ -96,8 +92,14 @@ const props = defineProps<{
     customer: Customer;
 }>();
 
-const cartStorageKey = 'elizafe-hardware-cart';
-const legacyCartStorageKey = 'japchi-cart';
+const cartStorageKey = 'lizafe-hardware-cart';
+const legacyCartStorageKeys = ['elizafe-hardware-cart', 'japchi-cart'];
+
+function removeLegacyCartStorage() {
+    for (const key of legacyCartStorageKeys) {
+        window.sessionStorage.removeItem(key);
+    }
+}
 
 function restoreCart(): Record<number, number> {
     if (typeof window === 'undefined') {
@@ -106,7 +108,9 @@ function restoreCart(): Record<number, number> {
 
     const storedCart =
         window.sessionStorage.getItem(cartStorageKey) ??
-        window.sessionStorage.getItem(legacyCartStorageKey);
+        legacyCartStorageKeys
+            .map((key) => window.sessionStorage.getItem(key))
+            .find((cart) => cart !== null);
 
     if (!storedCart) {
         return {};
@@ -145,7 +149,7 @@ function restoreCart(): Record<number, number> {
             cartStorageKey,
             JSON.stringify(restoredCart),
         );
-        window.sessionStorage.removeItem(legacyCartStorageKey);
+        removeLegacyCartStorage();
 
         return restoredCart;
     } catch (error) {
@@ -155,7 +159,7 @@ function restoreCart(): Record<number, number> {
 
         console.error('Unable to restore the saved cart.', error);
         window.sessionStorage.removeItem(cartStorageKey);
-        window.sessionStorage.removeItem(legacyCartStorageKey);
+        removeLegacyCartStorage();
 
         return {};
     }
@@ -343,22 +347,6 @@ watch(
     { deep: true },
 );
 
-function iconFor(category: string): Component {
-    if (category.toLowerCase().includes('power')) {
-        return Drill;
-    }
-
-    if (category.toLowerCase().includes('hand')) {
-        return Hammer;
-    }
-
-    if (category.toLowerCase().includes('plumb')) {
-        return Wrench;
-    }
-
-    return Package;
-}
-
 function changeQuantity(product: Product, amount: number) {
     const quantity = cart.value[product.id] ?? 0;
     const nextQuantity = Math.max(
@@ -441,7 +429,7 @@ function placeOrder() {
         onSuccess: () => {
             cart.value = {};
             window.sessionStorage.removeItem(cartStorageKey);
-            window.sessionStorage.removeItem(legacyCartStorageKey);
+            removeLegacyCartStorage();
             activeTab.value = 'orders';
             form.reset();
         },
@@ -540,12 +528,16 @@ function setDefaultAddress(address: CustomerAddress) {
 </script>
 
 <template>
-    <Head title="Elizafe Hardware" />
+    <Head title="Lizafe Hardware" />
 
     <main class="store-shell">
         <header class="mobile-app-header">
             <div class="mobile-brand-lockup">
-                <span class="mobile-brand-mark"><Hammer :size="19" /></span>
+                <img
+                    class="mobile-brand-mark"
+                    src="/images/lizafe-hardware-emblem.png"
+                    alt="Lizafe Hardware"
+                />
                 <span>
                     <strong>
                         {{
@@ -578,11 +570,11 @@ function setDefaultAddress(address: CustomerAddress) {
 
         <header class="store-header">
             <Link :href="home()" class="brand">
-                <span class="brand-mark"><Hammer :size="21" /></span>
-                <span>
-                    <strong>ELIZAFE</strong>
-                    <small>HARDWARE SUPPLY</small>
-                </span>
+                <img
+                    class="brand-logo"
+                    src="/images/lizafe-hardware-emblem.png"
+                    alt="Lizafe Hardware"
+                />
             </Link>
 
             <nav class="desktop-nav" aria-label="Store navigation">
@@ -636,7 +628,7 @@ function setDefaultAddress(address: CustomerAddress) {
                             >YOUR PROJECT STARTS HERE</span
                         >
                         <h1>
-                            Build it right.<br /><em>Build it with Elizafe.</em>
+                            Build it right.<br /><em>Build it with Lizafe.</em>
                         </h1>
                         <p>
                             Quality tools and trusted supplies for every job,
@@ -649,24 +641,6 @@ function setDefaultAddress(address: CustomerAddress) {
                     <div class="hero-art" aria-hidden="true">
                         <span class="hero-circle hero-circle-one" />
                         <span class="hero-circle hero-circle-two" />
-                        <Hammer
-                            class="hero-hammer"
-                            :size="130"
-                            :stroke-width="1.2"
-                        />
-                        <Drill
-                            class="hero-drill"
-                            :size="96"
-                            :stroke-width="1.3"
-                        />
-                        <span class="hero-sticker"
-                            >TOOLS<br />FOR THE<br />JOB</span
-                        >
-                    </div>
-                    <div class="hero-footnote">
-                        <span>01</span>
-                        <span class="hero-line" />
-                        <span>HARDWARE MADE EASY</span>
                     </div>
                 </section>
 
@@ -738,7 +712,7 @@ function setDefaultAddress(address: CustomerAddress) {
                                 />
                                 <component
                                     v-else
-                                    :is="iconFor(product.category)"
+                                    :is="Package"
                                     :size="52"
                                     :stroke-width="1.35"
                                 />
@@ -871,10 +845,7 @@ function setDefaultAddress(address: CustomerAddress) {
                             class="cart-row"
                         >
                             <div class="cart-product-icon">
-                                <component
-                                    :is="iconFor(item.product.category)"
-                                    :size="27"
-                                />
+                                <component :is="Package" :size="27" />
                             </div>
                             <div class="cart-product-copy">
                                 <span>{{ item.product.category }}</span>
@@ -1394,7 +1365,7 @@ function setDefaultAddress(address: CustomerAddress) {
                 <div v-else class="profile-card">
                     <span class="profile-avatar"><UserRound :size="28" /></span>
                     <div>
-                        <h2>Welcome to Elizafe Hardware</h2>
+                        <h2>Welcome to Lizafe Hardware</h2>
                         <p>Sign in to manage your orders and checkout.</p>
                     </div>
                     <Link :href="login()" class="primary-button">Sign in</Link>
@@ -1663,7 +1634,7 @@ function setDefaultAddress(address: CustomerAddress) {
 
         <footer class="store-footer">
             <span>
-                © {{ new Date().getFullYear() }} Elizafe Hardware Supply
+                © {{ new Date().getFullYear() }} Lizafe Hardware Supply
             </span>
             <span><Check :size="14" /> Built for every kind of project</span>
         </footer>
@@ -1688,7 +1659,7 @@ function setDefaultAddress(address: CustomerAddress) {
                         />
                         <component
                             v-else
-                            :is="iconFor(selectedProduct.category)"
+                            :is="Package"
                             :size="54"
                             :stroke-width="1.4"
                         />
@@ -1783,38 +1754,15 @@ function setDefaultAddress(address: CustomerAddress) {
     display: inline-flex;
     flex: none;
     align-items: center;
-    gap: 11px;
     color: inherit;
     text-decoration: none;
 }
 
-.brand-mark {
-    display: grid;
-    width: 43px;
-    height: 43px;
-    place-items: center;
-    border-radius: 13px;
-    background: #f5820a;
-    color: #fff;
-}
-
-.brand strong,
-.brand small {
+.brand-logo {
     display: block;
-}
-
-.brand strong {
-    font-size: 15px;
-    font-weight: 850;
-    letter-spacing: 0.13em;
-}
-
-.brand small {
-    margin-top: 2px;
-    color: #858a88;
-    font-size: 8px;
-    font-weight: 750;
-    letter-spacing: 0.16em;
+    width: 100px;
+    height: 66px;
+    object-fit: contain;
 }
 
 .desktop-nav,
@@ -2010,58 +1958,6 @@ function setDefaultAddress(address: CustomerAddress) {
     right: 97px;
     width: 215px;
     height: 215px;
-}
-
-.hero-hammer {
-    position: absolute;
-    top: 62px;
-    right: 135px;
-    transform: rotate(-35deg);
-}
-
-.hero-drill {
-    position: absolute;
-    right: 40px;
-    bottom: 31px;
-    transform: rotate(12deg);
-}
-
-.hero-sticker {
-    position: absolute;
-    top: 45px;
-    right: 62px;
-    display: grid;
-    width: 65px;
-    height: 65px;
-    align-content: center;
-    border: 1px solid #ffffffa6;
-    border-radius: 50%;
-    background: #fff2df;
-    color: #d46b03;
-    font-size: 8px;
-    font-weight: 900;
-    line-height: 1.15;
-    text-align: center;
-    transform: rotate(12deg);
-}
-
-.hero-footnote {
-    position: absolute;
-    bottom: 23px;
-    left: 54px;
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    color: #ffe5c5;
-    font-size: 8px;
-    font-weight: 800;
-    letter-spacing: 0.13em;
-}
-
-.hero-line {
-    width: 28px;
-    height: 1px;
-    background: #ffe5c5;
 }
 
 .catalog {
@@ -3252,9 +3148,9 @@ function setDefaultAddress(address: CustomerAddress) {
         padding: 0 16px;
     }
 
-    .brand-mark {
-        width: 38px;
-        height: 38px;
+    .brand-logo {
+        width: 84px;
+        height: 56px;
     }
 
     .desktop-nav {
@@ -3304,36 +3200,12 @@ function setDefaultAddress(address: CustomerAddress) {
         opacity: 0.75;
     }
 
-    .hero-hammer {
-        top: 82px;
-        right: 27px;
-        width: 86px;
-    }
-
-    .hero-drill {
-        right: -3px;
-        bottom: 35px;
-        width: 65px;
-    }
-
     .hero-circle-one {
         right: -128px;
     }
 
     .hero-circle-two {
         right: -60px;
-    }
-
-    .hero-sticker {
-        top: 35px;
-        right: 7px;
-        width: 48px;
-        height: 48px;
-        font-size: 6px;
-    }
-
-    .hero-footnote {
-        left: 24px;
     }
 
     .catalog-heading {
@@ -3488,13 +3360,10 @@ function setDefaultAddress(address: CustomerAddress) {
     }
 
     .mobile-brand-mark {
-        display: grid;
-        width: 39px;
-        height: 39px;
-        place-items: center;
-        border-radius: 12px;
-        background: #f5820a;
-        color: #fff;
+        display: block;
+        width: 80px;
+        height: 53px;
+        object-fit: contain;
     }
 
     .mobile-brand-lockup strong,

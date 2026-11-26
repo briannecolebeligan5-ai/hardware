@@ -1,10 +1,11 @@
 <script setup lang="ts">
 import { Link } from '@inertiajs/vue3';
-import { ArrowLeft, Hammer } from '@lucide/vue';
+import { ArrowLeft } from '@lucide/vue';
 
 defineProps<{
     title?: string;
     description?: string;
+    showBranding?: boolean;
 }>();
 </script>
 
@@ -17,23 +18,26 @@ defineProps<{
                 <Link
                     href="/"
                     class="auth-back"
-                    aria-label="Back to Elizafe Hardware"
+                    aria-label="Back to Lizafe Hardware"
                 >
                     <ArrowLeft :size="17" />
                 </Link>
-                <Link href="/" class="auth-brand-lockup">
-                    <span class="auth-brand-icon"><Hammer :size="22" /></span>
-                    <span class="auth-brand-name"
-                        >Elizafe<span>Hardware</span></span
-                    >
+                <Link v-if="showBranding" href="/" class="auth-brand-lockup">
+                    <img
+                        class="auth-brand-logo"
+                        src="/images/lizafe-hardware-emblem.png"
+                        alt="Lizafe Hardware"
+                    />
                 </Link>
-                <p class="auth-brand-tagline">Everything you need to build.</p>
+                <p v-if="showBranding" class="auth-brand-tagline">
+                    Everything you need to build.
+                </p>
             </header>
 
             <section class="auth-panel">
                 <div class="auth-heading">
                     <span class="auth-eyebrow"
-                        >ELIZAFE HARDWARE · SECURE ACCOUNT</span
+                        >LIZAFE HARDWARE · SECURE ACCOUNT</span
                     >
                     <h1>{{ title }}</h1>
                     <p>{{ description }}</p>
@@ -124,37 +128,24 @@ defineProps<{
     z-index: 1;
     display: inline-flex;
     align-items: center;
-    gap: 10px;
-    margin-top: 20px;
+    margin-top: 12px;
     color: #fff;
     text-decoration: none;
 }
 
-.auth-brand-icon {
-    display: grid;
-    width: 40px;
-    height: 40px;
-    place-items: center;
-    border-radius: 12px;
-    background: #f5820a;
-    color: #fff;
-    box-shadow: 0 7px 18px #f5820a40;
-}
-
-.auth-brand-name {
-    font-size: 17px;
-    font-weight: 780;
-    letter-spacing: -0.04em;
-}
-
-.auth-brand-name span {
-    color: #ff9631;
+.auth-brand-logo {
+    display: block;
+    width: 102px;
+    height: 68px;
+    border-radius: 8px;
+    background: #fff;
+    object-fit: contain;
 }
 
 .auth-brand-tagline {
     position: relative;
     z-index: 1;
-    margin: 8px 0 0 50px;
+    margin: 6px 0 0;
     color: #c3ccce;
     font-size: 10px;
     letter-spacing: 0.01em;

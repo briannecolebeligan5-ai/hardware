@@ -16,7 +16,7 @@ defineProps<{
 defineOptions({
     layout: {
         title: 'Create your account',
-        description: 'Join Elizafe Hardware and get your next project started.',
+        description: 'Join Lizafe Hardware and get your next project started.',
     },
 });
 </script>

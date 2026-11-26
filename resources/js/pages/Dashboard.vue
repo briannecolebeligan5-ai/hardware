@@ -3,7 +3,6 @@ import { Head, Link, router, usePage } from '@inertiajs/vue3';
 import {
     ArrowRight,
     ClipboardList,
-    Hammer,
     LogOut,
     Package,
     ShoppingBag,
@@ -67,10 +66,11 @@ function confirmLogout(event: MouseEvent) {
     <main class="customer-dashboard">
         <section class="customer-dashboard-content">
             <header class="customer-dashboard-heading">
-                <span class="customer-dashboard-mark"
-                    ><Hammer :size="26"
-                /></span>
-                <span class="account-eyebrow">ELIZAFE HARDWARE SUPPLY</span>
+                <img
+                    class="customer-dashboard-logo"
+                    src="/images/lizafe-hardware-emblem.png"
+                    alt="Lizafe Hardware"
+                />
                 <h1>Welcome back, {{ user.name.split(' ')[0] }}.</h1>
                 <p>
                     Choose where you'd like to go. Your cart and order details
@@ -135,26 +135,14 @@ function confirmLogout(event: MouseEvent) {
     text-align: center;
 }
 
-.customer-dashboard-mark {
-    display: grid;
-    width: 52px;
-    height: 52px;
-    place-items: center;
-    border-radius: 15px;
-    background: #f5820a;
-    color: #fff;
-}
-
-.account-eyebrow {
-    margin-top: 19px;
-    color: #c96506;
-    font-size: 9px;
-    font-weight: 850;
-    letter-spacing: 0.15em;
+.customer-dashboard-logo {
+    width: 135px;
+    height: 90px;
+    object-fit: contain;
 }
 
 .customer-dashboard-heading h1 {
-    margin: 9px 0 0;
+    margin: 14px 0 0;
     font-size: 30px;
     font-weight: 800;
     letter-spacing: -0.05em;

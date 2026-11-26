@@ -13,7 +13,7 @@ return [
     |
     */
 
-    'name' => env('APP_NAME', 'Elizafe Hardware'),
+    'name' => env('APP_NAME', 'Lizafe Hardware'),
 
     /*
     |--------------------------------------------------------------------------

@@ -1,3 +1,5 @@
+<?php
+
 use App\Models\User;
 
 test('guests can view the landing page and the shop catalog', function () {

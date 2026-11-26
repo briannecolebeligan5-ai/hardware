@@ -4,7 +4,6 @@ import { Link, router, usePage } from '@inertiajs/vue3';
 import { toast } from 'vue-sonner';
 import {
     ClipboardList,
-    Hammer,
     LayoutDashboard,
     LogOut,
     Package,
@@ -87,9 +86,12 @@ function confirmLogout(event: MouseEvent) {
     <div class="admin-shell">
         <aside class="admin-sidebar">
             <Link :href="dashboard()" class="admin-brand">
-                <span class="admin-brand-mark"><Hammer :size="21" /></span>
+                <img
+                    class="admin-brand-logo"
+                    src="/images/lizafe-hardware-emblem.png"
+                    alt="Lizafe Hardware"
+                />
                 <span>
-                    <strong>ELIZAFE</strong>
                     <small>STORE ADMIN</small>
                 </span>
             </Link>
@@ -200,29 +202,20 @@ function confirmLogout(event: MouseEvent) {
     text-decoration: none;
 }
 
-.admin-brand-mark {
-    display: grid;
-    width: 39px;
-    height: 39px;
-    place-items: center;
-    border-radius: 12px;
-    background: #f5820a;
-    color: white;
+.admin-brand-logo {
+    display: block;
+    width: 82px;
+    height: 55px;
+    flex: none;
+    object-fit: contain;
 }
 
-.admin-brand strong,
 .admin-brand small {
     display: block;
 }
 
-.admin-brand strong {
-    font-size: 13px;
-    font-weight: 850;
-    letter-spacing: 0.13em;
-}
-
 .admin-brand small {
-    margin-top: 3px;
+    margin-top: 0;
     color: #89908b;
     font-size: 8px;
     font-weight: 750;
@@ -415,6 +408,11 @@ function confirmLogout(event: MouseEvent) {
     .admin-brand {
         justify-content: center;
         padding: 0 0 22px;
+    }
+
+    .admin-brand-logo {
+        width: 50px;
+        height: 34px;
     }
 
     .admin-brand > span:last-child,
