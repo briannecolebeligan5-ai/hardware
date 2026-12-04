@@ -569,7 +569,7 @@ function setDefaultAddress(address: CustomerAddress) {
         </header>
 
         <header class="store-header">
-            <Link :href="home()" class="brand">
+            <Link :href="home()" class="brand" prefetch>
                 <img
                     class="brand-logo"
                     src="/images/lizafe-hardware-emblem.png"
@@ -607,13 +607,16 @@ function setDefaultAddress(address: CustomerAddress) {
                         v-if="customer.is_admin"
                         :href="adminDashboard()"
                         class="admin-link"
+                        prefetch
                     >
                         Admin
                     </Link>
                 </template>
                 <template v-else>
-                    <Link :href="login()" class="sign-in-link">Sign in</Link>
-                    <Link :href="register()" class="register-link"
+                    <Link :href="login()" class="sign-in-link" prefetch
+                        >Sign in</Link
+                    >
+                    <Link :href="register()" class="register-link" prefetch
                         >Create account</Link
                     >
                 </template>
@@ -1226,12 +1229,17 @@ function setDefaultAddress(address: CustomerAddress) {
                                 Sign in or create an account to place your
                                 order.
                             </p>
-                            <Link :href="login()" class="checkout-button">
+                            <Link
+                                :href="login()"
+                                class="checkout-button"
+                                prefetch
+                            >
                                 Sign in to checkout <LogIn :size="17" />
                             </Link>
                             <Link
                                 :href="register()"
                                 class="create-account-link"
+                                prefetch
                             >
                                 New here? Create an account
                             </Link>
@@ -1327,6 +1335,7 @@ function setDefaultAddress(address: CustomerAddress) {
                         v-if="!customer"
                         :href="login()"
                         class="primary-button"
+                        prefetch
                     >
                         Sign in <LogIn :size="17" />
                     </Link>
@@ -1368,7 +1377,9 @@ function setDefaultAddress(address: CustomerAddress) {
                         <h2>Welcome to Lizafe Hardware</h2>
                         <p>Sign in to manage your orders and checkout.</p>
                     </div>
-                    <Link :href="login()" class="primary-button">Sign in</Link>
+                    <Link :href="login()" class="primary-button" prefetch
+                        >Sign in</Link
+                    >
                 </div>
                 <Link
                     v-if="customer"
@@ -1618,7 +1629,7 @@ function setDefaultAddress(address: CustomerAddress) {
                         <strong>Store administration</strong>
                         <p>Manage orders, products, and inventory.</p>
                     </div>
-                    <Link :href="adminDashboard()" class="admin-link">
+                    <Link :href="adminDashboard()" class="admin-link" prefetch>
                         Open admin <ChevronRight :size="16" />
                     </Link>
                 </div>
@@ -3512,6 +3523,7 @@ function setDefaultAddress(address: CustomerAddress) {
         min-height: 0;
         flex: 1;
         grid-template-columns: repeat(2, minmax(0, 1fr));
+        grid-auto-rows: max-content;
         align-content: start;
         gap: 11px;
         overflow-y: auto;

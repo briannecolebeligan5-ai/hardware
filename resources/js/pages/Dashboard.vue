@@ -84,6 +84,7 @@ function confirmLogout(event: MouseEvent) {
                     :key="shortcut.tab"
                     :href="tabUrl(shortcut.tab)"
                     class="customer-dashboard-action"
+                    prefetch
                 >
                     <span class="customer-dashboard-action-icon">
                         <component :is="shortcut.icon" :size="19" />

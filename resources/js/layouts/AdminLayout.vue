@@ -85,7 +85,7 @@ function confirmLogout(event: MouseEvent) {
 <template>
     <div class="admin-shell">
         <aside class="admin-sidebar">
-            <Link :href="dashboard()" class="admin-brand">
+            <Link :href="dashboard()" class="admin-brand" prefetch>
                 <img
                     class="admin-brand-logo"
                     src="/images/lizafe-hardware-emblem.png"
@@ -103,6 +103,7 @@ function confirmLogout(event: MouseEvent) {
                     :key="item.label"
                     :href="item.href"
                     class="admin-nav-link"
+                    prefetch
                     :class="{
                         'admin-nav-active':
                             currentUrl === item.href ||
@@ -125,8 +126,15 @@ function confirmLogout(event: MouseEvent) {
             </nav>
 
             <div class="admin-sidebar-bottom">
-                <Link :href="home()" class="admin-store-link">
-                    <Package :size="17" /> View storefront
+                <Link
+                    :href="home()"
+                    class="admin-store-link"
+                    aria-label="View storefront"
+                    title="View storefront"
+                    prefetch
+                >
+                    <Package :size="17" />
+                    <span>View storefront</span>
                 </Link>
                 <div class="admin-user">
                     <span class="admin-user-avatar">{{
@@ -187,7 +195,9 @@ function confirmLogout(event: MouseEvent) {
     display: flex;
     width: 238px;
     height: 100vh;
+    height: 100dvh;
     flex-direction: column;
+    overflow-y: auto;
     border-right: 1px solid #e8eae6;
     background: #fff;
     padding: 22px 15px 15px;
@@ -238,7 +248,7 @@ function confirmLogout(event: MouseEvent) {
 .admin-nav-link {
     position: relative;
     display: flex;
-    min-height: 42px;
+    min-height: 44px;
     align-items: center;
     gap: 11px;
     border-radius: 9px;
@@ -398,16 +408,29 @@ function confirmLogout(event: MouseEvent) {
 }
 
 @media (max-width: 760px) {
+    .admin-shell {
+        flex-direction: column;
+    }
+
     .admin-sidebar {
-        position: static;
-        width: 66px;
-        flex: none;
-        padding: 14px 8px;
+        position: sticky;
+        top: 0;
+        width: 100%;
+        height: auto;
+        flex-direction: row;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0 12px;
+        overflow: visible;
+        border-right: 0;
+        border-bottom: 1px solid #e8eae6;
+        padding: 8px 12px 0;
     }
 
     .admin-brand {
-        justify-content: center;
-        padding: 0 0 22px;
+        min-width: 0;
+        flex: 1;
+        padding: 0 0 8px;
     }
 
     .admin-brand-logo {
@@ -415,17 +438,35 @@ function confirmLogout(event: MouseEvent) {
         height: 34px;
     }
 
-    .admin-brand > span:last-child,
     .admin-nav-label,
-    .admin-nav-link > span:first-of-type,
-    .admin-sidebar-bottom .admin-store-link,
+    .admin-store-link span,
     .admin-user-copy {
         display: none;
     }
 
-    .admin-nav-link {
-        justify-content: center;
+    .admin-sidebar-bottom .admin-store-link {
+        display: grid;
+        width: 30px;
+        height: 30px;
+        flex: none;
+        place-items: center;
         padding: 0;
+    }
+
+    .admin-nav {
+        order: 2;
+        display: flex;
+        width: 100%;
+        flex: 0 0 100%;
+        gap: 4px;
+        overflow-x: auto;
+        padding-bottom: 7px;
+        scrollbar-width: thin;
+    }
+
+    .admin-nav-link {
+        flex: none;
+        padding: 0 11px;
     }
 
     .admin-order-count {
@@ -439,10 +480,17 @@ function confirmLogout(event: MouseEvent) {
     }
 
     .admin-user {
-        flex-direction: column;
-        justify-content: center;
-        gap: 7px;
-        padding-top: 9px;
+        gap: 0;
+        border-top: 0;
+        padding: 0;
+    }
+
+    .admin-sidebar-bottom {
+        order: 1;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-top: 0;
     }
 
     .admin-logout {
@@ -455,6 +503,7 @@ function confirmLogout(event: MouseEvent) {
     }
 
     .admin-topbar {
+        position: relative;
         padding: 0 14px;
     }
 

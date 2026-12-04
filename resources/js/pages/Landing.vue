@@ -79,17 +79,25 @@ function goToMainLanding() {
                 </p>
 
                 <div class="landing-actions">
-                    <Link :href="login()" class="landing-primary-action">
+                    <Link
+                        :href="login()"
+                        class="landing-primary-action"
+                        prefetch
+                    >
                         Log in
                     </Link>
-                    <Link :href="register()" class="landing-secondary-action">
+                    <Link
+                        :href="register()"
+                        class="landing-secondary-action"
+                        prefetch
+                    >
                         Create an account
                     </Link>
                 </div>
 
                 <p class="landing-browse-prompt">
                     Just looking?
-                    <Link :href="home()">Browse products</Link>
+                    <Link :href="home()" prefetch>Browse products</Link>
                 </p>
                 <button
                     class="landing-about-link"
