@@ -48,8 +48,6 @@ const status = ref(props.filters.status);
 const statuses = [
     'pending',
     'confirmed',
-    'processing',
-    'shipped',
     'completed',
     'cancelled',
 ];
@@ -64,9 +62,7 @@ function filterOrders() {
 
 const transitionOptions: Record<string, string[]> = {
     pending: ['confirmed', 'cancelled'],
-    confirmed: ['processing', 'cancelled'],
-    processing: ['shipped', 'cancelled'],
-    shipped: ['completed'],
+    confirmed: ['completed', 'cancelled'],
     completed: [],
     cancelled: [],
 };
@@ -77,6 +73,10 @@ function nextStatuses(order: Order): string[] {
 
 function peso(amount: number): string {
     return `₱${amount.toLocaleString('en-PH', { minimumFractionDigits: 2 })}`;
+}
+
+function statusLabel(value: string): string {
+    return value === 'confirmed' ? 'Approved' : value;
 }
 </script>
 
@@ -177,7 +177,7 @@ function peso(amount: number): string {
                         class="admin-status"
                         :class="`admin-status-${order.status}`"
                     >
-                        {{ order.status }}
+                        {{ statusLabel(order.status) }}
                     </span>
                 </div>
 
@@ -237,7 +237,7 @@ function peso(amount: number): string {
                                 :key="status"
                                 :value="status"
                             >
-                                {{ status }}
+                                {{ statusLabel(status) }}
                             </option>
                         </select>
                         <button
@@ -251,7 +251,7 @@ function peso(amount: number): string {
                         }}</span>
                     </Form>
                     <span v-else class="order-terminal-note">
-                        This order is {{ order.status }} and can no longer be
+                        This order is {{ statusLabel(order.status) }} and can no longer be
                         changed.
                     </span>
                 </div>

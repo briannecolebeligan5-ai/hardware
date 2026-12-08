@@ -109,11 +109,7 @@ function saveProduct() {
 }
 
 function removeProduct(product: Product) {
-    if (
-        !window.confirm(
-            `Delete "${product.name}" from inventory? Existing order history will be preserved.`,
-        )
-    ) {
+    if (!window.confirm('Confirm Delete')) {
         return;
     }
 

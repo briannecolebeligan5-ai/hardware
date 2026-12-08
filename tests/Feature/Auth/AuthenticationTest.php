@@ -88,6 +88,8 @@ test('users can not authenticate with invalid password', function () {
     $this->post(route('login.store'), [
         'email' => $user->email,
         'password' => 'wrong-password',
+    ])->assertSessionHasErrors([
+        'email' => 'Incorrect Username or Password',
     ]);
 
     $this->assertGuest();
@@ -114,4 +116,26 @@ test('users are rate limited', function () {
     ]);
 
     $response->assertTooManyRequests();
+});
+
+test('login rejects empty fields with the documented message', function () {
+    $this->post(route('login.store'), [
+        'email' => '',
+        'password' => '',
+    ])->assertSessionHasErrors([
+        'email' => 'Please fill in all fields',
+    ]);
+
+    $this->assertGuest();
+});
+
+test('login uses a generic error for an unregistered account', function () {
+    $this->post(route('login.store'), [
+        'email' => 'missing@example.com',
+        'password' => 'password',
+    ])->assertSessionHasErrors([
+        'email' => 'Incorrect Username or Password',
+    ]);
+
+    $this->assertGuest();
 });

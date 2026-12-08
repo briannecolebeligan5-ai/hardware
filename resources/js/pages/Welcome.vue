@@ -400,7 +400,7 @@ function placeOrder() {
         form.fulfillment_method === 'delivery' &&
         selectedAddressId.value === null
     ) {
-        form.setError('address_id', 'Select a delivery address to continue.');
+        form.setError('address_id', 'Please select a saved delivery address.');
 
         return;
     }
@@ -525,6 +525,9 @@ function setDefaultAddress(address: CustomerAddress) {
         onSuccess: () => addressForm.reset(),
     });
 }
+
+const statusLabel = (status: string) =>
+    status === 'confirmed' ? 'Approved' : status;
 </script>
 
 <template>
@@ -1206,14 +1209,6 @@ function setDefaultAddress(address: CustomerAddress) {
                             </p>
                             <button
                                 class="checkout-button"
-                                :disabled="
-                                    form.processing ||
-                                    (form.fulfillment_method === 'delivery' &&
-                                        (!selectedAddressId ||
-                                            !addresses.length)) ||
-                                    (form.fulfillment_method === 'pickup' &&
-                                        !form.pickup_phone.trim())
-                                "
                                 @click="placeOrder"
                             >
                                 {{
@@ -1294,7 +1289,7 @@ function setDefaultAddress(address: CustomerAddress) {
                                 class="status-pill"
                                 :class="`status-${order.status}`"
                             >
-                                {{ order.status }}
+                                {{ statusLabel(order.status) }}
                             </span>
                         </div>
                         <div class="order-items">
@@ -2895,22 +2890,6 @@ function setDefaultAddress(address: CustomerAddress) {
     font-size: 10px;
     font-weight: 750;
     text-transform: capitalize;
-}
-
-.status-processing,
-.status-confirmed {
-    background: #e7f2ff;
-    color: #376d9d;
-}
-
-.status-shipped {
-    background: #eee8ff;
-    color: #6949a0;
-}
-
-.status-completed {
-    background: #e3f5e8;
-    color: #33824a;
 }
 
 .status-cancelled {

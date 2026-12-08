@@ -47,7 +47,7 @@ class OrderController extends Controller
             if ($validated['fulfillment_method'] === 'delivery') {
                 if ($address === null) {
                     throw ValidationException::withMessages([
-                        'address_id' => 'Please select one of your saved delivery addresses.',
+                        'address_id' => 'Please select a saved delivery address.',
                     ]);
                 }
 

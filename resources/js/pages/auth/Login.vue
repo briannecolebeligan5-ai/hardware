@@ -75,7 +75,6 @@ defineProps<{
                         id="email"
                         type="email"
                         name="email"
-                        required
                         v-focus
                         :tabindex="1"
                         autocomplete="email"
@@ -102,7 +101,6 @@ defineProps<{
                     <PasswordInput
                         id="password"
                         name="password"
-                        required
                         :tabindex="2"
                         autocomplete="current-password"
                         placeholder="Enter your password"

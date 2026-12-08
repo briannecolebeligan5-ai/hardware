@@ -12,6 +12,7 @@ use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rules\Password;
+use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Laravel\Fortify\Features;
 use Laravel\Fortify\Fortify;
@@ -23,7 +24,10 @@ class FortifyServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        $this->app->bind(
+            \Laravel\Fortify\Http\Requests\LoginRequest::class,
+            \App\Http\Requests\LoginRequest::class,
+        );
     }
 
     /**
@@ -45,18 +49,36 @@ class FortifyServiceProvider extends ServiceProvider
         Fortify::createUsersUsing(CreateNewUser::class);
         Fortify::authenticateUsing(function (Request $request): ?User {
             $username = Fortify::username();
-            $user = User::query()->where($username, (string) $request->input($username))->first();
+            $email = trim((string) $request->input($username));
             $password = (string) $request->input('password');
 
-            if ($user === null || ! Hash::check($password, $user->password)) {
-                return null;
+            if ($email === '' || $password === '') {
+                throw ValidationException::withMessages([
+                    $username => ['Please fill in all fields'],
+                ]);
+            }
+
+            $user = User::query()->where($username, $email)->first();
+
+            if ($user === null) {
+                throw ValidationException::withMessages([
+                    $username => ['Incorrect Username or Password'],
+                ]);
+            }
+
+            if (! Hash::check($password, $user->password)) {
+                throw ValidationException::withMessages([
+                    $username => ['Incorrect Username or Password'],
+                ]);
             }
 
             $accountType = $request->input('account_type', 'customer');
 
             if (! in_array($accountType, ['customer', 'administrator'], true)
                 || ($accountType === 'administrator') !== $user->is_admin) {
-                return null;
+                throw ValidationException::withMessages([
+                    $username => ['Incorrect Username or Password'],
+                ]);
             }
 
             if (Hash::needsRehash($user->password)) {

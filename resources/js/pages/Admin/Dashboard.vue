@@ -629,17 +629,6 @@ const maxDailySales = Math.max(...props.salesTrend.map((day) => day.total), 1);
     text-transform: capitalize;
 }
 
-.admin-status-processing,
-.admin-status-confirmed {
-    background: #e8f1fb;
-    color: #406f99;
-}
-
-.admin-status-shipped {
-    background: #eee8ff;
-    color: #6949a0;
-}
-
 .admin-status-completed {
     background: #e5f4e8;
     color: #38804a;

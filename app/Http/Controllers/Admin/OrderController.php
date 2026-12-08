@@ -26,8 +26,6 @@ class OrderController extends Controller
             'status' => ['nullable', Rule::in([
                 'pending',
                 'confirmed',
-                'processing',
-                'shipped',
                 'completed',
                 'cancelled',
             ])],
@@ -80,7 +78,7 @@ class OrderController extends Controller
     public function update(Request $request, Order $order): RedirectResponse
     {
         $validated = $request->validate([
-            'status' => ['required', 'in:confirmed,processing,shipped,completed,cancelled'],
+            'status' => ['required', 'in:confirmed,completed,cancelled'],
         ]);
 
         DB::transaction(function () use ($order, $validated, $request): void {
@@ -89,9 +87,7 @@ class OrderController extends Controller
             $nextStatus = $validated['status'];
             $allowedTransitions = [
                 'pending' => ['confirmed', 'cancelled'],
-                'confirmed' => ['processing', 'cancelled'],
-                'processing' => ['shipped', 'cancelled'],
-                'shipped' => ['completed'],
+                'confirmed' => ['completed', 'cancelled'],
                 'completed' => [],
                 'cancelled' => [],
             ];

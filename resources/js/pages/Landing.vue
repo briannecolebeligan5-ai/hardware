@@ -5,6 +5,7 @@ import { ref } from 'vue';
 
 const aboutDialog = ref<HTMLDialogElement | null>(null);
 const mainLanding = ref<HTMLElement | null>(null);
+const showMainLanding = ref(false);
 
 function openAbout() {
     aboutDialog.value?.showModal();
@@ -15,12 +16,14 @@ function closeAbout() {
 }
 
 function goToMainLanding() {
-    const behavior = window.matchMedia('(prefers-reduced-motion: reduce)')
-        .matches
-        ? 'auto'
-        : 'smooth';
+    showMainLanding.value = true;
 
-    mainLanding.value?.scrollIntoView({ behavior, block: 'start' });
+    window.requestAnimationFrame(() => {
+        mainLanding.value?.scrollIntoView({
+            behavior: 'auto',
+            block: 'start',
+        });
+    });
 }
 </script>
 
@@ -56,6 +59,7 @@ function goToMainLanding() {
         </section>
 
         <section
+            v-if="showMainLanding"
             id="main-landing"
             ref="mainLanding"
             class="landing-main"
@@ -182,10 +186,8 @@ function goToMainLanding() {
 <style scoped>
 .landing-shell {
     position: relative;
-    overflow-x: hidden;
-    background: #f7f8f6;
-    color: #263238;
-    font-family: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif;
+    height: 100svh;
+    overflow: hidden;
 }
 
 .landing-intro,
@@ -202,8 +204,9 @@ function goToMainLanding() {
     justify-content: center;
     padding: 40px clamp(22px, 6vw, 88px);
     background:
-        radial-gradient(ellipse at 51% 42%, #fff 0, #fff 16%, transparent 55%),
-        #f7f8f6;
+        radial-gradient(ellipse at 51% 42%, #31464f 0, #263238 42%, #1d292e 100%),
+        #263238;
+    color: #fff;
     text-align: center;
 }
 
@@ -253,6 +256,18 @@ function goToMainLanding() {
     font-weight: 780;
     letter-spacing: -0.07em;
     line-height: 1.02;
+}
+
+.landing-intro .landing-eyebrow {
+    color: #ffb35c;
+}
+
+.landing-intro .landing-description {
+    color: #dfe7e9;
+}
+
+.landing-intro h1 em {
+    color: #fb923c;
 }
 
 .landing-intro h1 em {

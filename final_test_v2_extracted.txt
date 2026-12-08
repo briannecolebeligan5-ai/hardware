@@ -1,0 +1,1459 @@
+
+Lizafe Hardware: Admin Side Test Cases
+Test Case ID:
+TC001
+Test Engineer:
+
+Product Module:
+Authentication
+Testing Date:
+
+Product Version:
+Lizafe Hardware
+Testing Cycle:
+
+Status:
+
+Role:
+Admin
+Purpose:
+Verify that the admin can sign in with valid credentials.
+Assumptions:
+The admin account is active (is_admin = true) and the system is running.
+Pre-Conditions:
+The login page is reachable.
+Test Data:
+Admin email and matching password.
+Steps to Reproduce:
+1. Open the Lizafe Hardware login page.
+2. Select the Administrator option.
+3. Enter the admin email.
+4. Enter the matching password.
+5. Click Log in.
+6. Wait for the page to load.
+Expected Results:
+The admin is redirected to /dashboard and then automatically to the Admin Dashboard (/admin). The admin sidebar shows Dashboard, Products, Customers, and Orders.
+Actual Outcome:
+
+Post Conditions:
+
+
+Test Case ID:
+TC002
+Test Engineer:
+
+Product Module:
+Authentication
+Testing Date:
+
+Product Version:
+Lizafe Hardware
+Testing Cycle:
+
+Status:
+
+Role:
+Admin
+Purpose:
+Verify that login is refused when the password is incorrect.
+Assumptions:
+The system returns a generic credentials error and does not reveal which field is wrong.
+Pre-Conditions:
+The login page is reachable.
+Test Data:
+Admin email and a wrong password (e.g., Wrong@123).
+Steps to Reproduce:
+1. Open the login page.
+2. Enter the admin email.
+3. Enter the wrong password.
+4. Click Log in.
+Expected Results:
+Login is refused and an error message appears. The user stays on the login page and the password is not shown in plain text.
+Actual Outcome:
+
+Post Conditions:
+
+
+Test Case ID:
+TC003
+Test Engineer:
+
+Product Module:
+Authentication
+Testing Date:
+
+Product Version:
+Lizafe Hardware
+Testing Cycle:
+
+Status:
+
+Role:
+Admin
+Purpose:
+Verify that login is blocked when required fields are left empty.
+Assumptions:
+The ValidateLoginFields middleware checks the email and password before sign-in.
+Pre-Conditions:
+The login page is reachable.
+Test Data:
+Blank email and blank password.
+Steps to Reproduce:
+1. Open the login page.
+2. Leave Email and Password empty.
+3. Click Log in.
+Expected Results:
+The message "Please fill in all fields" appears. No sign-in is attempted.
+Actual Outcome:
+
+Post Conditions:
+
+
+Test Case ID:
+TC004
+Test Engineer:
+
+Product Module:
+Access Control
+Testing Date:
+
+Product Version:
+Lizafe Hardware
+Testing Cycle:
+
+Status:
+
+Role:
+Admin
+Purpose:
+Verify that a non-admin customer cannot open the admin pages.
+Assumptions:
+Admin pages are protected by the auth and admin middleware.
+Pre-Conditions:
+A customer account exists and the customer is signed in.
+Test Data:
+Customer account. URLs: /admin, /admin/products, /admin/orders, /admin/customers.
+Steps to Reproduce:
+1. Sign in as a customer.
+2. In the address bar, open /admin.
+3. Repeat for /admin/products, /admin/orders, and /admin/customers.
+Expected Results:
+Every page shows 403 Forbidden. No admin data is displayed.
+Actual Outcome:
+
+Post Conditions:
+
+
+Test Case ID:
+TC005
+Test Engineer:
+
+Product Module:
+Access Control
+Testing Date:
+
+Product Version:
+Lizafe Hardware
+Testing Cycle:
+
+Status:
+
+Role:
+Admin
+Purpose:
+Verify that a guest cannot open the admin pages.
+Assumptions:
+Guests are sent to the login page by the auth middleware.
+Pre-Conditions:
+No user is signed in.
+Test Data:
+URL: /admin/orders.
+Steps to Reproduce:
+1. Make sure you are signed out.
+2. In the address bar, open /admin/orders.
+Expected Results:
+The guest is redirected to the login page. No order data is displayed.
+Actual Outcome:
+
+Post Conditions:
+
+
+Test Case ID:
+TC006
+Test Engineer:
+
+Product Module:
+Admin Dashboard
+Testing Date:
+
+Product Version:
+Lizafe Hardware
+Testing Cycle:
+
+Status:
+
+Role:
+Admin
+Purpose:
+Check that the Dashboard summary figures are accurate.
+Assumptions:
+Revenue and order count exclude cancelled orders. Pending counts only pending orders.
+Pre-Conditions:
+The admin is signed in. Orders in different statuses exist.
+Test Data:
+Example: 5 orders (2 pending, 1 confirmed, 1 completed, 1 cancelled) with known totals.
+Steps to Reproduce:
+1. Open the Dashboard and note Revenue, Orders, Pending, and Completed figures.
+2. Open the Orders page.
+3. Count the orders that are not cancelled and add up their totals.
+4. Count the pending orders.
+Expected Results:
+Dashboard Orders and Revenue match the non-cancelled orders on the Orders page. The cancelled order is not counted. Pending matches the number of pending orders.
+Actual Outcome:
+
+Post Conditions:
+
+
+Test Case ID:
+TC007
+Test Engineer:
+
+Product Module:
+Admin Dashboard
+Testing Date:
+
+Product Version:
+Lizafe Hardware
+Testing Cycle:
+
+Status:
+
+Role:
+Admin
+Purpose:
+Check that the low stock list shows the correct products.
+Assumptions:
+A product is low on stock when stock is less than or equal to its low stock threshold, or stock is 0. Only active products are listed.
+Pre-Conditions:
+The admin is signed in. Products with different stock levels exist.
+Test Data:
+Product A: stock 3, threshold 5. Product B: stock 20, threshold 5. Product C: stock 0.
+Steps to Reproduce:
+1. Open the Dashboard.
+2. Check the Low Stock section and the low stock count.
+Expected Results:
+Product A and Product C are listed (lowest stock first). Product B is not listed. The low stock count matches the list.
+Actual Outcome:
+
+Post Conditions:
+
+
+Test Case ID:
+TC008
+Test Engineer:
+
+Product Module:
+Product Management
+Testing Date:
+
+Product Version:
+Lizafe Hardware
+Testing Cycle:
+
+Status:
+
+Role:
+Admin
+Purpose:
+Verify that the admin can add a new product with valid data.
+Assumptions:
+Added products are saved in inventory and the action is written to the activity log.
+Pre-Conditions:
+The admin is signed in and the Products page is open.
+Test Data:
+SKU: QA-001. Name: QA Hammer. Category: Hand Tools. Price: 250.00. Stock: 20. Low stock threshold: 5. Active: Yes.
+Steps to Reproduce:
+1. Open Admin > Products.
+2. Click the button to add a product.
+3. Fill in the test data.
+4. Click Save.
+Expected Results:
+The message "Product added to inventory." appears. QA Hammer appears in the product list with the entered price and stock. A product.created entry is recorded.
+Actual Outcome:
+
+Post Conditions:
+
+
+Test Case ID:
+TC009
+Test Engineer:
+
+Product Module:
+Product Management
+Testing Date:
+
+Product Version:
+Lizafe Hardware
+Testing Cycle:
+
+Status:
+
+Role:
+Admin
+Purpose:
+Verify that a duplicate SKU is rejected.
+Assumptions:
+SKU must be unique across all products.
+Pre-Conditions:
+A product with SKU QA-001 already exists.
+Test Data:
+SKU: QA-001 (duplicate). All other fields valid.
+Steps to Reproduce:
+1. Open Admin > Products and click add product.
+2. Enter SKU QA-001 and fill in the other fields with valid data.
+3. Click Save.
+Expected Results:
+The product is not saved. A validation error says the SKU has already been taken.
+Actual Outcome:
+
+Post Conditions:
+
+
+Test Case ID:
+TC010
+Test Engineer:
+
+Product Module:
+Product Management
+Testing Date:
+
+Product Version:
+Lizafe Hardware
+Testing Cycle:
+
+Status:
+
+Role:
+Admin
+Purpose:
+Verify that required fields and invalid values are rejected when adding a product.
+Assumptions:
+Price must be greater than 0. Stock and low stock threshold must be 0 or higher.
+Pre-Conditions:
+The admin is signed in and the add product form is open.
+Test Data:
+Case 1: blank name. Case 2: price 0. Case 3: stock -1. Case 4: price "abc".
+Steps to Reproduce:
+1. Open the add product form.
+2. Enter valid data except for one field from the test data.
+3. Click Save.
+4. Repeat for each case.
+Expected Results:
+Each case is rejected with a validation error on the wrong field. No product is created.
+Actual Outcome:
+
+Post Conditions:
+
+
+Test Case ID:
+TC011
+Test Engineer:
+
+Product Module:
+Product Management
+Testing Date:
+
+Product Version:
+Lizafe Hardware
+Testing Cycle:
+
+Status:
+
+Role:
+Admin
+Purpose:
+Verify that an invalid image URL is rejected.
+Assumptions:
+The image URL is optional but must be a valid URL when entered.
+Pre-Conditions:
+The admin is signed in and the add product form is open.
+Test Data:
+Image URL: abc (not a URL). Other fields valid.
+Steps to Reproduce:
+1. Open the add product form.
+2. Fill in valid data and enter "abc" in the image URL field.
+3. Click Save.
+Expected Results:
+The product is not saved. A validation error says the image URL must be a valid URL.
+Actual Outcome:
+
+Post Conditions:
+
+
+Test Case ID:
+TC012
+Test Engineer:
+
+Product Module:
+Product Management
+Testing Date:
+
+Product Version:
+Lizafe Hardware
+Testing Cycle:
+
+Status:
+
+Role:
+Admin
+Purpose:
+Verify that the admin can edit a product.
+Assumptions:
+Changes are saved immediately and shown in the customer shop.
+Pre-Conditions:
+The admin is signed in. QA Hammer (price 250.00, stock 20) exists.
+Test Data:
+New price: 275.00. New stock: 30.
+Steps to Reproduce:
+1. Open Admin > Products.
+2. Click Edit on QA Hammer.
+3. Change the price to 275.00 and stock to 30.
+4. Click Save.
+5. Open the customer shop.
+Expected Results:
+The message "Inventory item updated." appears. The product list and the customer shop show price 275.00 and stock 30. A product.updated entry is recorded.
+Actual Outcome:
+
+Post Conditions:
+
+
+Test Case ID:
+TC013
+Test Engineer:
+
+Product Module:
+Product Management
+Testing Date:
+
+Product Version:
+Lizafe Hardware
+Testing Cycle:
+
+Status:
+
+Role:
+Admin
+Purpose:
+Verify that an inactive product is hidden from the customer shop.
+Assumptions:
+Only products with is_active = true are shown in the shop and can be ordered.
+Pre-Conditions:
+The admin is signed in. QA Hammer is active and visible in the shop.
+Test Data:
+Product: QA Hammer. Active: No.
+Steps to Reproduce:
+1. Open Admin > Products and edit QA Hammer.
+2. Set Active to No and save.
+3. Open the customer shop (/shop).
+Expected Results:
+QA Hammer still appears in the admin list but is no longer shown in the customer shop.
+Actual Outcome:
+
+Post Conditions:
+
+
+Test Case ID:
+TC014
+Test Engineer:
+
+Product Module:
+Product Management
+Testing Date:
+
+Product Version:
+Lizafe Hardware
+Testing Cycle:
+
+Status:
+
+Role:
+Admin
+Purpose:
+Verify that the admin can delete a product.
+Assumptions:
+Past order items keep the product name and price after the product is deleted.
+Pre-Conditions:
+The admin is signed in. QA Hammer exists.
+Test Data:
+Product: QA Hammer.
+Steps to Reproduce:
+1. Open Admin > Products.
+2. Click Delete on QA Hammer.
+3. Confirm the deletion.
+Expected Results:
+The message "Product removed from inventory." appears. QA Hammer is no longer in the list or in the shop. A product.deleted entry is recorded.
+Actual Outcome:
+
+Post Conditions:
+
+
+Test Case ID:
+TC015
+Test Engineer:
+
+Product Module:
+Order Management
+Testing Date:
+
+Product Version:
+Lizafe Hardware
+Testing Cycle:
+
+Status:
+
+Role:
+Admin
+Purpose:
+Verify that the admin can search orders.
+Assumptions:
+Search matches the order number, customer name, or customer email.
+Pre-Conditions:
+The admin is signed in. Several orders from different customers exist.
+Test Data:
+Search terms: part of an order number (e.g., ELI-), a customer name, and a customer email.
+Steps to Reproduce:
+1. Open Admin > Orders.
+2. Type the order number in the search box and apply.
+3. Replace it with the customer name, then with the customer email.
+Expected Results:
+Only the matching orders are listed for each search. Orders show the customer, date, status, fulfillment method, and total.
+Actual Outcome:
+
+Post Conditions:
+
+
+Test Case ID:
+TC016
+Test Engineer:
+
+Product Module:
+Order Management
+Testing Date:
+
+Product Version:
+Lizafe Hardware
+Testing Cycle:
+
+Status:
+
+Role:
+Admin
+Purpose:
+Verify that orders can be filtered by status.
+Assumptions:
+Available statuses are pending, confirmed, completed, and cancelled.
+Pre-Conditions:
+The admin is signed in. Orders in all statuses exist.
+Test Data:
+Status filters: Pending, Confirmed, Completed, Cancelled.
+Steps to Reproduce:
+1. Open Admin > Orders.
+2. Choose Pending in the status filter.
+3. Repeat for Confirmed, Completed, and Cancelled.
+Expected Results:
+Only orders with the selected status are listed each time. The list shows 15 orders per page.
+Actual Outcome:
+
+Post Conditions:
+
+
+Test Case ID:
+TC017
+Test Engineer:
+
+Product Module:
+Order Management
+Testing Date:
+
+Product Version:
+Lizafe Hardware
+Testing Cycle:
+
+Status:
+
+Role:
+Admin
+Purpose:
+Verify that a pending order can be confirmed and then completed.
+Assumptions:
+Allowed flow: pending > confirmed > completed.
+Pre-Conditions:
+The admin is signed in. A pending order exists.
+Test Data:
+One pending order.
+Steps to Reproduce:
+1. Open Admin > Orders and find the pending order.
+2. Change its status to Confirmed.
+3. Change the status to Completed.
+Expected Results:
+The message "Order status updated." appears after each change. The order shows Confirmed, then Completed. An order.status_updated entry is recorded each time.
+Actual Outcome:
+
+Post Conditions:
+
+
+Test Case ID:
+TC018
+Test Engineer:
+
+Product Module:
+Order Management
+Testing Date:
+
+Product Version:
+Lizafe Hardware
+Testing Cycle:
+
+Status:
+
+Role:
+Admin
+Purpose:
+Verify that cancelling an order returns the stock.
+Assumptions:
+Cancelling adds the ordered quantities back to each product stock.
+Pre-Conditions:
+The admin is signed in. A pending order of 3 units of a product exists. The product stock is 7 after the order.
+Test Data:
+Product stock before cancel: 7. Ordered quantity: 3.
+Steps to Reproduce:
+1. Open Admin > Products and note the stock (7).
+2. Open Admin > Orders and cancel the pending order.
+3. Open Admin > Products and check the stock again.
+Expected Results:
+The order status becomes Cancelled and the product stock becomes 10. The cancelled order is no longer counted in the Dashboard totals.
+Actual Outcome:
+
+Post Conditions:
+
+
+Test Case ID:
+TC019
+Test Engineer:
+
+Product Module:
+Order Management
+Testing Date:
+
+Product Version:
+Lizafe Hardware
+Testing Cycle:
+
+Status:
+
+Role:
+Admin
+Purpose:
+Verify that a completed or cancelled order cannot change status.
+Assumptions:
+Completed and cancelled orders are final.
+Pre-Conditions:
+The admin is signed in. A completed order and a cancelled order exist.
+Test Data:
+One completed order and one cancelled order.
+Steps to Reproduce:
+1. Open Admin > Orders.
+2. Try to change the completed order to Cancelled.
+3. Try to change the cancelled order to Confirmed.
+Expected Results:
+Both changes are rejected with the message "This order cannot move to the selected status." Statuses stay the same and stock is not changed.
+Actual Outcome:
+
+Post Conditions:
+
+
+Test Case ID:
+TC020
+Test Engineer:
+
+Product Module:
+Customer Management
+Testing Date:
+
+Product Version:
+Lizafe Hardware
+Testing Cycle:
+
+Status:
+
+Role:
+Admin
+Purpose:
+Verify that the customer list shows only customers and supports search.
+Assumptions:
+Admin accounts are not listed. Order counts and total spent exclude cancelled orders.
+Pre-Conditions:
+The admin is signed in. Several customers exist.
+Test Data:
+Search by a customer name and by a customer email.
+Steps to Reproduce:
+1. Open Admin > Customers.
+2. Check the list.
+3. Search by a customer name, then by an email.
+Expected Results:
+Only customer accounts are listed with joined date, orders, addresses, total spent, and last order. The search returns only matching customers.
+Actual Outcome:
+
+Post Conditions:
+
+
+Test Case ID:
+TC021
+Test Engineer:
+
+Product Module:
+Customer Management
+Testing Date:
+
+Product Version:
+Lizafe Hardware
+Testing Cycle:
+
+Status:
+
+Role:
+Admin
+Purpose:
+Verify that the customer details page shows the addresses and order history.
+Assumptions:
+Opening an admin account through this page is not allowed.
+Pre-Conditions:
+The admin is signed in. A customer with saved addresses and orders exists.
+Test Data:
+One customer account. One admin account ID.
+Steps to Reproduce:
+1. Open Admin > Customers.
+2. Click a customer.
+3. Check the addresses and the orders.
+4. In the address bar, open the details page using the admin account ID.
+Expected Results:
+The page shows the customer addresses (default first) and all orders with their items. Total spent excludes cancelled orders. The admin account ID returns 404 Not Found.
+Actual Outcome:
+
+Post Conditions:
+
+Lizafe Hardware: Customer Side Test Cases
+Test Case ID:
+TC022
+Test Engineer:
+
+Product Module:
+Registration
+Testing Date:
+
+Product Version:
+Lizafe Hardware
+Testing Cycle:
+
+Status:
+
+Role:
+Customer
+Purpose:
+Verify that a new customer can register with valid details.
+Assumptions:
+Registration creates the account and a default "Home" address.
+Pre-Conditions:
+The registration page is reachable. The email is not yet registered.
+Test Data:
+Name: QA Customer. Email: qa.customer@example.com. Phone: 09171234567. Address: 123 Rizal St. City: Manila. Province: Metro Manila. Password and matching confirmation.
+Steps to Reproduce:
+1. Open the Register page.
+2. Fill in all fields with the test data.
+3. Click Register.
+Expected Results:
+The account is created and the customer is signed in. The Home address is saved as the default address and shows in the customer profile.
+Actual Outcome:
+
+Post Conditions:
+
+
+Test Case ID:
+TC023
+Test Engineer:
+
+Product Module:
+Registration
+Testing Date:
+
+Product Version:
+Lizafe Hardware
+Testing Cycle:
+
+Status:
+
+Role:
+Customer
+Purpose:
+Verify that registration is rejected for a duplicate email or mismatched passwords.
+Assumptions:
+Email must be unique and the password must match its confirmation.
+Pre-Conditions:
+The email qa.customer@example.com is already registered.
+Test Data:
+Case 1: email qa.customer@example.com. Case 2: new email with different password and confirmation.
+Steps to Reproduce:
+1. Open the Register page.
+2. Fill in valid data using the email from Case 1 and click Register.
+3. Repeat with a new email but a different confirmation password.
+Expected Results:
+Both attempts are rejected. A validation error says the email has already been taken in Case 1 and that the password confirmation does not match in Case 2. No account is created.
+Actual Outcome:
+
+Post Conditions:
+
+
+Test Case ID:
+TC024
+Test Engineer:
+
+Product Module:
+Registration
+Testing Date:
+
+Product Version:
+Lizafe Hardware
+Testing Cycle:
+
+Status:
+
+Role:
+Customer
+Purpose:
+Verify that required registration fields cannot be left empty.
+Assumptions:
+Name, email, phone, address, city, province, and password are required.
+Pre-Conditions:
+The registration page is reachable.
+Test Data:
+All fields blank.
+Steps to Reproduce:
+1. Open the Register page.
+2. Leave all fields empty.
+3. Click Register.
+Expected Results:
+The account is not created. Validation errors appear for the required fields.
+Actual Outcome:
+
+Post Conditions:
+
+
+Test Case ID:
+TC025
+Test Engineer:
+
+Product Module:
+Authentication
+Testing Date:
+
+Product Version:
+Lizafe Hardware
+Testing Cycle:
+
+Status:
+
+Role:
+Customer
+Purpose:
+Verify that a registered customer can sign in and is not given admin access.
+Assumptions:
+Customer accounts have is_admin = false.
+Pre-Conditions:
+A customer account exists.
+Test Data:
+Customer email and matching password.
+Steps to Reproduce:
+1. Open the login page.
+2. Enter the customer email and password.
+3. Click Log in.
+4. Open /shop.
+Expected Results:
+The customer is signed in and can browse the shop. The admin pages are not available (403).
+Actual Outcome:
+
+Post Conditions:
+
+
+Test Case ID:
+TC026
+Test Engineer:
+
+Product Module:
+Authentication
+Testing Date:
+
+Product Version:
+Lizafe Hardware
+Testing Cycle:
+
+Status:
+
+Role:
+Customer
+Purpose:
+Verify that login fails with a wrong password.
+Assumptions:
+A generic credentials error is shown.
+Pre-Conditions:
+A customer account exists.
+Test Data:
+Customer email and a wrong password.
+Steps to Reproduce:
+1. Open the login page.
+2. Enter the customer email and a wrong password.
+3. Click Log in.
+Expected Results:
+Login is refused with an error message and the customer stays on the login page.
+Actual Outcome:
+
+Post Conditions:
+
+
+Test Case ID:
+TC027
+Test Engineer:
+
+Product Module:
+Shop
+Testing Date:
+
+Product Version:
+Lizafe Hardware
+Testing Cycle:
+
+Status:
+
+Role:
+Customer
+Purpose:
+Verify that the shop shows only active products with correct details.
+Assumptions:
+Products are sorted by category and then by name.
+Pre-Conditions:
+Active and inactive products exist.
+Test Data:
+At least one inactive product.
+Steps to Reproduce:
+1. Sign in as a customer.
+2. Open the shop (/shop).
+3. Check the product cards.
+Expected Results:
+Only active products are shown. Customers can filter by category, and products are sorted by name within the list.
+Each product shows its name, price, and stock. Inactive products are not shown.
+Actual Outcome:
+
+Post Conditions:
+
+
+Test Case ID:
+TC028
+Test Engineer:
+
+Product Module:
+Cart
+Testing Date:
+
+Product Version:
+Lizafe Hardware
+Testing Cycle:
+
+Status:
+
+Role:
+Customer
+Purpose:
+Verify that the cart shows the correct line totals and grand total.
+Assumptions:
+Line total = unit price x quantity.
+Pre-Conditions:
+The customer is signed in. Products exist with enough stock.
+Test Data:
+Product A (price 100.00) qty 2 and Product B (price 50.00) qty 1.
+Steps to Reproduce:
+1. Open the shop.
+2. Add Product A with quantity 2 to the cart.
+3. Add Product B with quantity 1.
+4. Open the Cart tab.
+Expected Results:
+The cart lists both products with the correct quantities. The total is 250.00.
+Actual Outcome:
+
+Post Conditions:
+
+
+Test Case ID:
+TC029
+Test Engineer:
+
+Product Module:
+Orders
+Testing Date:
+
+Product Version:
+Lizafe Hardware
+Testing Cycle:
+
+Status:
+
+Role:
+Customer
+Purpose:
+Verify that a customer can place a pickup order.
+Assumptions:
+Pickup orders use "Store pickup" as the address and need a contact phone number.
+Pre-Conditions:
+The customer is signed in. The cart contains Product A (stock 10) with quantity 2.
+Test Data:
+Fulfillment: Pickup. Phone: 09171234567.
+Steps to Reproduce:
+1. Open the Cart tab.
+2. Choose Pickup.
+3. Enter the phone number.
+4. Click Place order.
+5. Open the Orders tab.
+Expected Results:
+The message "Your order has been placed." appears. The new order shows status Pending, an order number like ELI-YYMMDD-XXXXX, "Store pickup", and the correct total. Product A stock becomes 8.
+Actual Outcome:
+
+Post Conditions:
+
+
+Test Case ID:
+TC030
+Test Engineer:
+
+Product Module:
+Orders
+Testing Date:
+
+Product Version:
+Lizafe Hardware
+Testing Cycle:
+
+Status:
+
+Role:
+Customer
+Purpose:
+Verify that a customer can place a delivery order using a saved address.
+Assumptions:
+Delivery orders use the selected saved address and its phone number.
+Pre-Conditions:
+The customer is signed in and has a saved address. The cart contains a product with enough stock.
+Test Data:
+Fulfillment: Delivery. Address: the saved Home address.
+Steps to Reproduce:
+1. Open the Cart tab.
+2. Choose Delivery.
+3. Select the saved address.
+4. Click Place order.
+5. Open the Orders tab.
+Expected Results:
+The order is placed with status Pending. It shows the formatted address and phone of the selected address.
+Actual Outcome:
+
+Post Conditions:
+
+
+Test Case ID:
+TC031
+Test Engineer:
+
+Product Module:
+Orders
+Testing Date:
+
+Product Version:
+Lizafe Hardware
+Testing Cycle:
+
+Status:
+
+Role:
+Customer
+Purpose:
+Verify that a pickup order cannot be placed without a phone number.
+Assumptions:
+Phone is required when the fulfillment method is pickup.
+Pre-Conditions:
+The customer is signed in. The cart contains a product.
+Test Data:
+Fulfillment: Pickup. Phone: blank.
+Steps to Reproduce:
+1. Open the Cart tab.
+2. Choose Pickup and leave the phone empty.
+3. Click Place order.
+Expected Results:
+The order is not placed. A validation error asks for a contact phone number. Stock is unchanged.
+Actual Outcome:
+
+Post Conditions:
+
+
+Test Case ID:
+TC032
+Test Engineer:
+
+Product Module:
+Orders
+Testing Date:
+
+Product Version:
+Lizafe Hardware
+Testing Cycle:
+
+Status:
+
+Role:
+Customer
+Purpose:
+Verify that a delivery order cannot be placed without a saved address.
+Assumptions:
+An address is required when the fulfillment method is delivery.
+Pre-Conditions:
+The customer is signed in. The cart contains a product.
+Test Data:
+Fulfillment: Delivery. Address: none selected.
+Steps to Reproduce:
+1. Open the Cart tab.
+2. Choose Delivery and do not select an address.
+3. Click Place order.
+Expected Results:
+The order is not placed. A validation error asks the customer to select a saved delivery address. Stock is unchanged.
+Actual Outcome:
+
+Post Conditions:
+
+
+Test Case ID:
+TC033
+Test Engineer:
+
+Product Module:
+Orders
+Testing Date:
+
+Product Version:
+Lizafe Hardware
+Testing Cycle:
+
+Status:
+
+Role:
+Customer
+Purpose:
+Verify that an order is rejected when the quantity is more than the available stock at checkout.
+Assumptions:
+The whole order is cancelled if any item has not enough stock.
+Pre-Conditions:
+The customer is signed in in two browser windows (Window 1 and Window 2). Product A has stock 5.
+Test Data:
+Product A: stock 5. Window 1 quantity: 5. Window 2 quantity: 5. Pickup phone: 09171234567.
+Steps to Reproduce:
+1. In Window 1, open the shop and add Product A with quantity 5 to the cart. Do not check out yet.
+2. In Window 2, open the shop, add Product A with quantity 5, choose Pickup, enter the phone number, and click Place order.
+3. Back in Window 1, open the Cart tab. The cart still shows Product A with quantity 5.
+4. In Window 1, choose Pickup, enter the phone number, and click Place order.
+Expected Results:
+Window 2 order is placed and Product A stock becomes 0.
+Window 1 order is not placed. The message "There is not enough stock to fulfill your cart. Please review quantities." appears.
+Stock stays at 0 and no extra order is created.
+Actual Outcome:
+
+Post Conditions:
+
+
+Test Case ID:
+TC034
+Test Engineer:
+
+Product Module:
+Orders
+Testing Date:
+
+Product Version:
+Lizafe Hardware
+Testing Cycle:
+
+Status:
+
+Role:
+Customer
+Purpose:
+Verify that an order cannot contain a product that was made inactive or deleted.
+Assumptions:
+Products are checked again at the moment the order is placed.
+Pre-Conditions:
+The customer has Product A in the cart. The admin then sets Product A to inactive.
+Test Data:
+Product A set to inactive after it was added to the cart.
+Steps to Reproduce:
+1. As the customer, add Product A to the cart.
+2. As the admin, set Product A to inactive.
+3. As the customer, choose Pickup, enter a phone number, and click Place order.
+Expected Results:
+The order is not placed. The message "One or more selected products are no longer available." appears.
+Actual Outcome:
+
+Post Conditions:
+
+
+Test Case ID:
+TC035
+Test Engineer:
+
+Product Module:
+Orders
+Testing Date:
+
+Product Version:
+Lizafe Hardware
+Testing Cycle:
+
+Status:
+
+Role:
+Customer
+Purpose:
+Verify that a customer can only see their own orders.
+Assumptions:
+The Orders tab lists the latest orders of the signed-in customer only.
+Pre-Conditions:
+Customer 1 and Customer 2 both have orders.
+Test Data:
+Two customer accounts with orders.
+Steps to Reproduce:
+1. Sign in as Customer 1 and open the Orders tab.
+2. Note the order numbers.
+3. Sign out and sign in as Customer 2.
+4. Open the Orders tab.
+Expected Results:
+Each customer sees only their own orders with date, status, items, and total. Orders of the other customer are not shown.
+Actual Outcome:
+
+Post Conditions:
+
+
+Test Case ID:
+TC036
+Test Engineer:
+
+Product Module:
+Delivery Addresses
+Testing Date:
+
+Product Version:
+Lizafe Hardware
+Testing Cycle:
+
+Status:
+
+Role:
+Customer
+Purpose:
+Verify that a customer can add a delivery address.
+Assumptions:
+The first saved address automatically becomes the default.
+Pre-Conditions:
+The customer is signed in and has no saved address.
+Test Data:
+Label: Office. Recipient: QA Customer. Phone: 09171234567. Address: 45 Mabini St. City: Quezon City. Province: Metro Manila. Postal code: 1100.
+Steps to Reproduce:
+1. Open the Profile tab.
+2. Click add address.
+3. Fill in the test data.
+4. Click Save.
+Expected Results:
+The message "Delivery address saved." appears. The address is listed and marked as the default.
+Actual Outcome:
+
+Post Conditions:
+
+
+Test Case ID:
+TC037
+Test Engineer:
+
+Product Module:
+Delivery Addresses
+Testing Date:
+
+Product Version:
+Lizafe Hardware
+Testing Cycle:
+
+Status:
+
+Role:
+Customer
+Purpose:
+Verify that setting a new default address replaces the old default.
+Assumptions:
+Only one address can be the default.
+Pre-Conditions:
+The customer has one default address.
+Test Data:
+A second address saved with Default checked.
+Steps to Reproduce:
+1. Open the Profile tab.
+2. Add a second address and tick the default option.
+3. Click Save.
+4. Check the address list.
+Expected Results:
+The new address is the default and the previous address is no longer marked as default.
+Actual Outcome:
+
+Post Conditions:
+
+
+Test Case ID:
+TC038
+Test Engineer:
+
+Product Module:
+Delivery Addresses
+Testing Date:
+
+Product Version:
+Lizafe Hardware
+Testing Cycle:
+
+Status:
+
+Role:
+Customer
+Purpose:
+Verify that required address fields are enforced.
+Assumptions:
+Label, recipient, phone, address, city, and province are required.
+Pre-Conditions:
+The customer is signed in.
+Test Data:
+Blank label, blank city.
+Steps to Reproduce:
+1. Open the Profile tab and click add address.
+2. Leave Label and City empty and fill in the rest.
+3. Click Save.
+Expected Results:
+The address is not saved. Validation errors appear for the empty fields.
+Actual Outcome:
+
+Post Conditions:
+
+
+Test Case ID:
+TC039
+Test Engineer:
+
+Product Module:
+Delivery Addresses
+Testing Date:
+
+Product Version:
+Lizafe Hardware
+Testing Cycle:
+
+Status:
+
+Role:
+Customer
+Purpose:
+Verify that a customer can edit and delete their own address.
+Assumptions:
+Customers cannot change addresses owned by other customers.
+Pre-Conditions:
+The customer has a saved address.
+Test Data:
+New city: Pasig.
+Steps to Reproduce:
+1. Open the Profile tab.
+2. Edit the address and change the city to Pasig, then save.
+3. Delete the address and confirm.
+Expected Results:
+The edited address shows Pasig. After deleting, the address no longer appears in the list or in the delivery options.
+Actual Outcome:
+
+Post Conditions:
+
+
+Test Case ID:
+TC040
+Test Engineer:
+
+Product Module:
+Profile and Security
+Testing Date:
+
+Product Version:
+Lizafe Hardware
+Testing Cycle:
+
+Status:
+
+Role:
+Customer
+Purpose:
+Verify that a customer can update their profile.
+Assumptions:
+Name and email are required and the email must be unique.
+Pre-Conditions:
+The customer is signed in.
+Test Data:
+New name: QA Customer Updated.
+Steps to Reproduce:
+1. Open Settings > Profile.
+2. Change the name.
+3. Click Save.
+Expected Results:
+The profile is saved and the new name is shown across the app.
+Actual Outcome:
+
+Post Conditions:
+
+
+Test Case ID:
+TC041
+Test Engineer:
+
+Product Module:
+Profile and Security
+Testing Date:
+
+Product Version:
+Lizafe Hardware
+Testing Cycle:
+
+Status:
+
+Role:
+Customer
+Purpose:
+Verify that a customer can change their password.
+Assumptions:
+The security page asks the customer to confirm the current password first. Password update is limited to 6 attempts per minute.
+Pre-Conditions:
+The customer is signed in.
+Test Data:
+Current password, new password, and matching confirmation.
+Steps to Reproduce:
+1. Open Settings > Security.
+2. Confirm the password if asked.
+3. Enter the current password, the new password, and the confirmation.
+4. Click Save.
+5. Sign out and sign in with the new password.
+Expected Results:
+The password is updated. The customer can sign in with the new password and not with the old one.
+Actual Outcome:
+
+Post Conditions:
+

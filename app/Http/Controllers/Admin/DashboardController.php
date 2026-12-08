@@ -65,7 +65,6 @@ class DashboardController extends Controller
             'lowStockProducts' => (clone $lowStock)
                 ->orderBy('stock')
                 ->orderBy('name')
-                ->limit(8)
                 ->get(['id', 'name', 'sku', 'stock', 'low_stock_threshold'])
                 ->map(fn (Product $product): array => [
                     'id' => $product->id,
